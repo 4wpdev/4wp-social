@@ -51,6 +51,14 @@ Post meta `_forwp_social_status`:
 | `/crosspost/board` | GET | `forwp-seo/v1/crosspost/board` |
 | `/calendar` | GET | — (нове) |
 
+## Threads (0.8.0, ADR 0009)
+- Платформа `threads.net`, конектор `Threads_Adapter` (`Text_Capable_Interface`: рідери не вимагають ні відео, ні обкладинки — `Adapter_Registry::accepts_text()`).
+- OAuth: `Threads_OAuth_Provider` (`threads.com/oauth/authorize`, API `graph.threads.com`, scopes `threads_basic`, `threads_content_publish`); код → короткий токен + `user_id` → довготривалий 60 днів (`th_exchange_token`); токен зберігається і як `refresh_token`, оновлення — `th_refresh_token` (токен ≥ 24 год, ще чинний). `user_id` лишається в `Token_Store`. Окремо від підключення Meta.
+- Публікація: `Threads_Client::create_container()` (`{user_id}/threads`) → `processing` → `check()`: статус контейнера, `FINISHED` → `me/threads_publish` → permalink.
+- IMAGE — коли обкладинка (або зображення запису) JPEG/PNG лежить в uploads і має публічний URL; інакше TEXT з `link_attachment` = останнє посилання в тексті.
+- Текст = description (або title), до 500 символів (емодзі — за байтами UTF-8, `Threads_Adapter::length()`); при обрізанні посилання в кінці зберігається. Теги не додаються. Лише `privacy = public`.
+- Повтор — лише для HTTP 429, 5xx і мережевих помилок.
+
 ## Аналітика (0.7.0)
 - Знімок `forwp_social_analytics_snapshots`: підсумки акаунта і сирий JSON.
 - Таблиця `{prefix}forwp_social_metrics` (`platform`, `day`, `item`, `metrics` JSON): щоденні підсумки. Пише `Metrics_Store::collect()` з cron і «Fetch now»: перший запуск — `history_days()`, далі останні 7 днів.

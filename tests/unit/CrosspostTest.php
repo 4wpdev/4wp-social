@@ -254,13 +254,13 @@ class CrosspostTest extends TestCase {
 			Platform_Registry::all( false ),
 			array(
 				array( 'key' => 'dev.to', 'label' => 'DEV', 'url' => '', 'format' => 'article', 'enabled' => true, 'order' => 101 ),
-				array( 'key' => 'threads.net', 'label' => 'Threads', 'url' => '', 'format' => '', 'enabled' => true, 'order' => 110 ),
+				array( 'key' => 'mastodon.social', 'label' => 'Mastodon', 'url' => '', 'format' => '', 'enabled' => true, 'order' => 110 ),
 			)
 		);
 		$this->assertSame( 'dev.to', $rows['dev.to']['connector'] );
 		$this->assertSame( 'https://dev.to/new', $rows['dev.to']['url'] );
 		$this->assertSame( 'article', $rows['dev.to']['format'] );
-		$this->assertSame( '', $rows['threads.net']['connector'] );
+		$this->assertSame( '', $rows['mastodon.social']['connector'] );
 	}
 
 	public function test_calendar_dates_month_and_dedup(): void {

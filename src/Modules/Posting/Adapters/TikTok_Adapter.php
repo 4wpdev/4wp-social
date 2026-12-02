@@ -72,7 +72,7 @@ final class TikTok_Adapter implements Platform_Adapter_Interface {
 		$client  = new TikTok_Client( $token );
 		$creator = $client->creator_info();
 		if ( is_wp_error( $creator ) ) {
-			return Publish_Result::failed( $creator->get_error_message() );
+			return Publish_Result::failed( self::error_text( $creator ) );
 		}
 
 		$choice = $package->tiktok();
@@ -98,7 +98,7 @@ final class TikTok_Adapter implements Platform_Adapter_Interface {
 		$init = $client->init_upload( $post_info, (int) filesize( $package->video_path() ) );
 		if ( is_wp_error( $init ) ) {
 			$reason = (string) ( $init->get_error_data()['reason'] ?? '' );
-			return Publish_Result::failed( $init->get_error_message(), 'rate_limit_exceeded' === $reason );
+			return Publish_Result::failed( self::error_text( $init ), 'rate_limit_exceeded' === $reason );
 		}
 
 		$publish_id = (string) ( $init['publish_id'] ?? '' );
@@ -109,7 +109,7 @@ final class TikTok_Adapter implements Platform_Adapter_Interface {
 
 		$uploaded = $client->upload_file( $upload_url, $package->video_path() );
 		if ( is_wp_error( $uploaded ) ) {
-			return Publish_Result::failed( $uploaded->get_error_message() );
+			return Publish_Result::failed( self::error_text( $uploaded ) );
 		}
 
 		return Publish_Result::processing( $publish_id, __( 'Sent to TikTok. Processing may take a few minutes before the video appears on the profile.', '4wp-social' ) );
@@ -123,7 +123,7 @@ final class TikTok_Adapter implements Platform_Adapter_Interface {
 
 		$status = ( new TikTok_Client( $token ) )->fetch_status( $reference );
 		if ( is_wp_error( $status ) ) {
-			return Publish_Result::failed( $status->get_error_message() );
+			return Publish_Result::failed( self::error_text( $status ) );
 		}
 
 		switch ( (string) ( $status['status'] ?? '' ) ) {
@@ -243,5 +243,19 @@ final class TikTok_Adapter implements Platform_Adapter_Interface {
 		}
 
 		return 'https://www.tiktok.com/video/' . rawurlencode( $id );
+	}
+
+	/**
+	 * Error text with TikTok's error code in front, so the queue shows the real reason.
+	 *
+	 * @param \WP_Error $error API error.
+	 * @return string
+	 */
+	private static function error_text( \WP_Error $error ): string {
+		$data   = $error->get_error_data();
+		$reason = is_array( $data ) ? (string) ( $data['reason'] ?? '' ) : '';
+		$status = is_array( $data ) ? (int) ( $data['status'] ?? 0 ) : 0;
+		$prefix = trim( ( $status ? 'HTTP ' . $status . ' ' : '' ) . $reason );
+		return ( '' !== $prefix ? '[' . $prefix . '] ' : '' ) . $error->get_error_message();
 	}
 }

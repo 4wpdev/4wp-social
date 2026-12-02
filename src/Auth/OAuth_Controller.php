@@ -71,6 +71,7 @@ final class OAuth_Controller {
 			TikTok_OAuth_Provider::SLUG => new TikTok_OAuth_Provider(),
 			Meta_OAuth_Provider::SLUG   => new Meta_OAuth_Provider(),
 			Pinterest_OAuth_Provider::SLUG => new Pinterest_OAuth_Provider(),
+			Threads_OAuth_Provider::SLUG   => new Threads_OAuth_Provider(),
 		);
 
 		/**

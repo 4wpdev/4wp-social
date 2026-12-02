@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.7.5
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,7 @@ This plugin sends your video, captions, cover, title and description to the plat
 * **TikTok Content Posting API** — upload and status. [Terms](https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en), [Privacy](https://www.tiktok.com/legal/page/row/privacy-policy/en).
 * **Pinterest API v5** — OAuth, boards, image pins, video upload (media) and video pins; api-sandbox.pinterest.com for apps with Trial access. [Terms](https://policy.pinterest.com/en/developer-guidelines), [Privacy](https://policy.pinterest.com/en/privacy-policy).
 * **Bluesky (AT Protocol, bsky.social)** — login with an app password, video upload and post. [Terms](https://bsky.social/about/support/tos), [Privacy](https://bsky.social/about/support/privacy-policy).
+* **Threads API** (Meta, graph.threads.net) — OAuth, the post text and the public URL of the cover image. [Terms](https://developers.facebook.com/terms/), [Privacy](https://privacycenter.instagram.com/policy).
 * **DEV.to (Forem API)** — the article text, title, tags, cover URL and canonical URL, sent with your API key. [Terms](https://dev.to/terms), [Privacy](https://dev.to/privacy).
 
 OAuth tokens and app secrets are stored encrypted in your database.
@@ -55,6 +56,10 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.8.0 =
+* Threads: new connector (Threads API, its own OAuth connection, separate from Meta). Text posts with a link preview, or the cover / featured image with the text. Text over 500 characters is shortened, the trailing link is kept. Public posts only.
+* TikTok: a failed job shows TikTok's error code and HTTP status next to the message.
 
 = 0.7.5 =
 * Video cards: with a media lightbox (4WP Smart Link 1.5.2+) hover plays a muted preview and a click opens the video with sound in a lightbox; without it, tap to play stays as before.

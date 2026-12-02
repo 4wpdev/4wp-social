@@ -163,7 +163,8 @@ final class Package_Reader implements Media_Source_Interface {
 				$thumb              = (int) get_post_thumbnail_id( $post_id );
 				$data['cover_path'] = $thumb ? (string) get_attached_file( $thumb ) : '';
 			}
-			if ( ! $is_article && ! $has_video && ! ( Adapter_Registry::accepts_image( $platform ) && ! empty( $data['cover_path'] ) ) ) {
+			$no_media_ok = Adapter_Registry::accepts_text( $platform ) || ( Adapter_Registry::accepts_image( $platform ) && ! empty( $data['cover_path'] ) );
+			if ( ! $is_article && ! $has_video && ! $no_media_ok ) {
 				return new WP_Error( 'forwp_social_no_video', __( 'The platform video was not imported into the Media Library.', '4wp-social' ) );
 			}
 		}
