@@ -30,7 +30,7 @@ $forwp_social_badges  = array(
 ?>
 <div class="forwp-social-intro-card">
 	<h2 class="forwp-social-intro-card__title"><?php esc_html_e( 'Publishing queue', '4wp-social' ); ?></h2>
-	<p class="forwp-social-intro-card__text"><?php esc_html_e( 'The queue runs every minute through WP-Cron, two uploads per run. Failed jobs retry three times with a growing pause; after that use Retry. TikTok jobs stay "processing" until TikTok finishes the upload.', '4wp-social' ); ?></p>
+	<p class="forwp-social-intro-card__text"><?php esc_html_e( 'The queue runs every minute through WP-Cron, two uploads per run; jobs that wait (approval, publish date) are passed over and do not hold the queue. A job stuck in processing for over 2 hours is marked failed. Failed jobs retry three times with a growing pause; after that use Retry. TikTok jobs stay "processing" until TikTok finishes the upload.', '4wp-social' ); ?></p>
 </div>
 
 <?php if ( ! Queue::auto_publish() ) : ?>
@@ -44,6 +44,8 @@ $forwp_social_badges  = array(
 		</p>
 	</div>
 <?php endif; ?>
+
+<?php require FORWP_SOCIAL_PATH . 'views/partials/queue-status.php'; ?>
 
 <p class="forwp-social-view-switch">
 	<a class="button<?php echo 'list' === $queue_view ? ' button-primary' : ''; ?>" href="<?php echo esc_url( Admin_Menu::tab_url( 'queue' ) ); ?>"><?php esc_html_e( 'List', '4wp-social' ); ?></a>

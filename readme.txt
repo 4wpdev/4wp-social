@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.8.0
+Stable tag: 0.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,14 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.8.1 =
+* Queue: jobs waiting for approval in 4WP Planner no longer block the queue. The worker passed over them but still counted them against the two uploads per run, so the two oldest unapproved jobs held the queue forever and newer jobs never went out.
+* Queue: a job left in "processing" for over 2 hours (upload interrupted, no answer from the platform) is marked failed, with Retry available, instead of staying open forever.
+* Queue tab: "Who is in the queue now" panel: worker last and next run, auto-publishing, approval rule, and every open job with the reason it waits (ready, scheduled, post not published, waiting for approval, processing, stuck).
+* Queue tab: "Open queue log" button: plain-text report of the queue and the last worker runs, current at the moment of the click.
+* WP-CLI: `wp forwp-social queue [--format=json]` prints the same report.
+* Analytics: daily metrics table is created as InnoDB. On MySQL with MyISAM as the default engine the table was not created and daily charts stayed empty.
 
 = 0.8.0 =
 * Threads: new connector (Threads API, its own OAuth connection, separate from Meta). Text posts with a link preview, or the cover / featured image with the text. Text over 500 characters is shortened, the trailing link is kept. Public posts only.

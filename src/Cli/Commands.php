@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI: wp forwp-social reindex | migrate-seo.
+ * WP-CLI: wp forwp-social reindex | migrate-seo | queue.
  *
  * @package ForWP\Social
  */
@@ -8,6 +8,7 @@
 namespace ForWP\Social\Cli;
 
 use ForWP\Social\Modules\Posting\Package_Reader;
+use ForWP\Social\Modules\Posting\Queue_Inspector;
 use ForWP\Social\Modules\Posting\Seo_Migration;
 use ForWP\Social\Modules\Posting\Status_Index;
 use WP_CLI;
@@ -18,6 +19,32 @@ defined( 'ABSPATH' ) || exit;
  * Cross-posting maintenance.
  */
 final class Commands {
+
+	/**
+	 * Who is in the publishing queue and why each job waits; worker health and recent runs.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--format=<format>]
+	 * : text (default) or json.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp forwp-social queue
+	 *     wp forwp-social queue --format=json
+	 *
+	 * @param array<int, string>    $args  Positional.
+	 * @param array<string, string> $assoc Options.
+	 * @return void
+	 */
+	public function queue( $args, $assoc ): void {
+		unset( $args );
+		if ( 'json' === ( $assoc['format'] ?? 'text' ) ) {
+			WP_CLI::line( (string) wp_json_encode( Queue_Inspector::snapshot(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+			return;
+		}
+		WP_CLI::line( rtrim( Queue_Inspector::text() ) );
+	}
 
 	/**
 	 * Build the status index of existing posts (reads meta.json through 4WP Drive).

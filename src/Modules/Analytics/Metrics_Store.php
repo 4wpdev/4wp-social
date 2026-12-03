@@ -65,7 +65,7 @@ final class Metrics_Store {
 			metrics longtext NOT NULL,
 			updated_at datetime NOT NULL,
 			PRIMARY KEY  (platform, day, item)
-		) {$charset};";
+		) ENGINE=InnoDB {$charset};";
 	}
 
 	/**

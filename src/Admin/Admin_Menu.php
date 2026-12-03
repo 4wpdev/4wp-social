@@ -18,6 +18,7 @@ use ForWP\Social\Modules\Posting\Calendar;
 use ForWP\Social\Modules\Posting\Job_Repository;
 use ForWP\Social\Modules\Posting\Platform_Registry;
 use ForWP\Social\Modules\Posting\Queue;
+use ForWP\Social\Modules\Posting\Queue_Inspector;
 use ForWP\Social\Rest\Rest_Platforms;
 
 defined( 'ABSPATH' ) || exit;
@@ -46,6 +47,7 @@ final class Admin_Menu {
 	private const FETCH_ANALYTICS  = 'forwp_social_fetch_analytics';
 	private const IMPORT_ANALYTICS = 'forwp_social_import_analytics';
 	private const SAVE_GA4         = 'forwp_social_save_ga4';
+	private const QUEUE_LOG        = 'forwp_social_queue_log';
 
 	/**
 	 * @var self|null
@@ -77,6 +79,7 @@ final class Admin_Menu {
 		add_action( 'admin_post_' . self::FETCH_ANALYTICS, array( $this, 'handle_fetch_analytics' ) );
 		add_action( 'admin_post_' . self::IMPORT_ANALYTICS, array( $this, 'handle_import_analytics' ) );
 		add_action( 'admin_post_' . self::SAVE_GA4, array( $this, 'handle_save_ga4' ) );
+		add_action( 'admin_post_' . self::QUEUE_LOG, array( $this, 'handle_queue_log' ) );
 		add_action( 'admin_init', array( $this, 'redirect_legacy' ) );
 		add_filter( 'parent_file', array( $this, 'highlight_parent' ) );
 		add_filter( 'submenu_file', array( $this, 'highlight_settings' ) );
@@ -683,6 +686,29 @@ final class Admin_Menu {
 
 		wp_safe_redirect( self::tab_url( 'queue', array( 'forwp_social_notice' => 'job_deleted' ) + self::queue_filter_arg() ) . '#forwp-social-post-' . $post_id );
 		exit;
+	}
+
+	/**
+	 * Current queue report as plain text (who is in the queue and why), opened in a new tab.
+	 *
+	 * @return void
+	 */
+	public function handle_queue_log(): void {
+		check_admin_referer( self::QUEUE_LOG );
+		$this->require_admin();
+
+		nocache_headers();
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain-text response.
+		echo Queue_Inspector::text();
+		exit;
+	}
+
+	/**
+	 * URL of the queue report.
+	 */
+	public static function queue_log_url(): string {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=' . self::QUEUE_LOG ), self::QUEUE_LOG );
 	}
 
 	/**

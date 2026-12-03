@@ -250,6 +250,30 @@ final class Job_Repository {
 	}
 
 	/**
+	 * All open jobs (queued or processing), in queue order.
+	 *
+	 * @param int $limit Max rows.
+	 * @return array<int, object>
+	 */
+	public function open( int $limit = 500 ): array {
+		global $wpdb;
+
+		$table = Schema::jobs_table();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table name.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$table} WHERE status IN (%s, %s) ORDER BY run_at ASC, id ASC LIMIT %d",
+				self::QUEUED,
+				self::PROCESSING,
+				$limit
+			)
+		);
+		// phpcs:enable
+
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
 	 * Recent jobs for the log screen / REST.
 	 *
 	 * @param int $post_id Filter by post (0 = all).

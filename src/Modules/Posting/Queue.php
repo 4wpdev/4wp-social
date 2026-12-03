@@ -23,7 +23,24 @@ final class Queue {
 	/**
 	 * Jobs per run: uploads are slow, keep a run well under max_execution_time.
 	 */
-	private const BATCH = 2;
+	public const BATCH = 2;
+
+	/**
+	 * Due rows read per run: jobs that wait (approval, publish date) are passed over, not counted against BATCH.
+	 */
+	private const SCAN = 500;
+
+	/**
+	 * Option: last worker run (time + counts), written every run.
+	 */
+	public const HEARTBEAT = 'forwp_social_queue_heartbeat';
+
+	/**
+	 * Option: worker runs that did something (ran, closed stuck jobs), newest first.
+	 */
+	public const LOG = 'forwp_social_queue_log';
+
+	private const LOG_SIZE = 50;
 
 	/**
 	 * Register the 1-minute interval. Called from Plugin::boot so activation can schedule it.
@@ -109,15 +126,88 @@ final class Queue {
 				return;
 			}
 
-			foreach ( $repo->due( self::BATCH ) as $job ) {
+			$ran     = array();
+			$expired = array();
+			$waiting = 0;
+			foreach ( $repo->due( self::SCAN ) as $job ) {
+				// A job stuck in "processing" is closed first: it must not hold a place in the queue.
+				if ( $service->expire_stale( $job ) ) {
+					$expired[] = (int) $job->id;
+					continue;
+				}
 				if ( ! Job_Repository::is_approved( $job ) ) {
-					continue; // Waits for approval in 4WP Planner.
+					++$waiting; // Waits for approval in 4WP Planner; the next job gets its turn.
+					continue;
 				}
 				$service->run( $job );
+				$ran[] = (int) $job->id;
+				if ( count( $ran ) >= self::BATCH ) {
+					break;
+				}
 			}
+			self::record( $ran, $expired, $waiting );
 		} finally {
 			delete_transient( self::LOCK );
 		}
+	}
+
+	/**
+	 * Remember this run: heartbeat always, a log line only when something happened.
+	 *
+	 * @param array<int, int> $ran     Job ids sent.
+	 * @param array<int, int> $expired Job ids closed as stuck.
+	 * @param int             $waiting Due jobs passed over (not approved).
+	 */
+	private static function record( array $ran, array $expired, int $waiting ): void {
+		$now = time();
+		update_option(
+			self::HEARTBEAT,
+			array(
+				'at'      => $now,
+				'ran'     => count( $ran ),
+				'expired' => count( $expired ),
+				'waiting' => $waiting,
+			),
+			false
+		);
+		if ( ! $ran && ! $expired ) {
+			return;
+		}
+		$repo  = new Job_Repository();
+		$lines = array();
+		foreach ( $ran as $id ) {
+			$job     = $repo->find( $id );
+			$lines[] = array(
+				'job'      => $id,
+				'action'   => 'run',
+				'platform' => $job ? (string) $job->platform : '',
+				'post_id'  => $job ? (int) $job->post_id : 0,
+				'status'   => $job ? (string) $job->status : '',
+				'message'  => $job ? wp_strip_all_tags( (string) $job->message ) : '',
+			);
+		}
+		foreach ( $expired as $id ) {
+			$job     = $repo->find( $id );
+			$lines[] = array(
+				'job'      => $id,
+				'action'   => 'expired',
+				'platform' => $job ? (string) $job->platform : '',
+				'post_id'  => $job ? (int) $job->post_id : 0,
+				'status'   => $job ? (string) $job->status : '',
+				'message'  => '',
+			);
+		}
+		$log = get_option( self::LOG, array() );
+		$log = is_array( $log ) ? $log : array();
+		array_unshift(
+			$log,
+			array(
+				'at'      => $now,
+				'waiting' => $waiting,
+				'jobs'    => $lines,
+			)
+		);
+		update_option( self::LOG, array_slice( $log, 0, self::LOG_SIZE ), false );
 	}
 
 	/**

@@ -22,7 +22,7 @@ final class Schema {
 	/**
 	 * Bump when custom tables change so existing installs run dbDelta.
 	 */
-	public const DB_VERSION = 3;
+	public const DB_VERSION = 4;
 
 	public const DB_VERSION_OPTION = 'forwp_social_db_version';
 
@@ -81,7 +81,7 @@ final class Schema {
 			PRIMARY KEY  (id),
 			KEY post_platform (post_id, platform),
 			KEY status_run (status, run_at)
-		) {$charset};";
+		) ENGINE=InnoDB {$charset};";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( $sql );

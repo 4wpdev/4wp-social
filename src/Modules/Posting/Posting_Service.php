@@ -336,6 +336,36 @@ final class Posting_Service {
 	}
 
 	/**
+	 * A job left in "processing" longer than the timeout (counted from its start).
+	 *
+	 * @param object $job Job row.
+	 */
+	public static function is_stale( object $job ): bool {
+		if ( Job_Repository::PROCESSING !== (string) $job->status ) {
+			return false;
+		}
+		$started = (string) ( $job->started_at ?? '' );
+		$since   = '' !== $started ? $started : (string) $job->updated_at;
+
+		return strtotime( $since . ' UTC' ) < time() - self::PROCESSING_TIMEOUT;
+	}
+
+	/**
+	 * Close a job stuck in "processing" (upload interrupted, platform never answered), so it no longer holds the queue.
+	 *
+	 * @param object $job Job row.
+	 * @return bool True when the job was closed.
+	 */
+	public function expire_stale( object $job ): bool {
+		if ( ! self::is_stale( $job ) ) {
+			return false;
+		}
+		$this->fail( $job, Publish_Result::failed( __( 'Stuck in processing for over 2 hours: the upload was interrupted or the platform did not answer. Check the network, then use Retry.', '4wp-social' ), false ) );
+
+		return true;
+	}
+
+	/**
 	 * Retry with backoff or give up.
 	 *
 	 * @param object         $job    Job row.
