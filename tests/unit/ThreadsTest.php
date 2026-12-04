@@ -58,4 +58,10 @@ class ThreadsTest extends TestCase {
 		$this->assertSame( 'https://4wp.dev/b/', Threads_Adapter::last_url( 'See https://4wp.dev/a/ and https://4wp.dev/b/.' ) );
 		$this->assertSame( '', Threads_Adapter::last_url( 'No links here' ) );
 	}
+
+	public function test_video_url_only_for_readable_mp4_or_mov(): void {
+		$this->assertSame( '', Threads_Adapter::video_url( '' ) );
+		$this->assertSame( '', Threads_Adapter::video_url( __FILE__ ) );
+		$this->assertSame( '', Threads_Adapter::video_url( '/no/such/file.mp4' ) );
+	}
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Threads: TEXT (with link preview) or IMAGE container → threads_publish (ADR 0009).
+ * Threads: VIDEO, IMAGE or TEXT (with link preview) container → threads_publish (ADR 0009).
  *
  * @package ForWP\Social
  */
@@ -21,8 +21,9 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Asynchronous: publish() creates the container and returns processing; check() publishes it once FINISHED
- * (Threads advises waiting before threads_publish). IMAGE when the cover / featured image has a public URL, else TEXT.
- * Threads has no private posts, so only "public" packages are published. VIDEO and CAROUSEL are not in v1.
+ * (Threads advises waiting before threads_publish; a VIDEO container stays IN_PROGRESS while Meta processes it).
+ * VIDEO when the package video has a public URL, else IMAGE when the cover has one, else TEXT.
+ * Threads has no private posts, so only "public" packages are published. CAROUSEL is not supported.
  */
 final class Threads_Adapter implements Text_Capable_Interface {
 
@@ -56,18 +57,27 @@ final class Threads_Adapter implements Text_Capable_Interface {
 		}
 
 		$text      = self::text( $package );
-		$image_url = self::image_url( $package->cover_path() );
-		$params    = '' !== $image_url
-			? array(
+		$video_url = self::video_url( $package->video_path() );
+		$image_url = '' === $video_url ? self::image_url( $package->cover_path() ) : '';
+		if ( '' !== $video_url ) {
+			$params = array(
+				'media_type' => 'VIDEO',
+				'video_url'  => $video_url,
+				'text'       => $text,
+			);
+		} elseif ( '' !== $image_url ) {
+			$params = array(
 				'media_type' => 'IMAGE',
 				'image_url'  => $image_url,
 				'text'       => $text,
-			)
-			: array(
+			);
+		} else {
+			$params = array(
 				'media_type'      => 'TEXT',
 				'text'            => $text,
 				'link_attachment' => self::last_url( $text ),
 			);
+		}
 
 		if ( '' === trim( $text ) && 'TEXT' === $params['media_type'] ) {
 			return Publish_Result::failed( __( 'Nothing to post to Threads: the text is empty.', '4wp-social' ), false );
@@ -155,7 +165,26 @@ final class Threads_Adapter implements Text_Capable_Interface {
 	 * @param string $path Local file path.
 	 */
 	public static function image_url( string $path ): string {
-		if ( '' === $path || ! is_readable( $path ) || ! preg_match( '/\.(jpe?g|png)$/i', $path ) ) {
+		return self::uploads_url( $path, '/\.(jpe?g|png)$/i' );
+	}
+
+	/**
+	 * Public URL of a video in the uploads directory ('' when the file is elsewhere or not MP4 / MOV).
+	 *
+	 * @param string $path Local file path.
+	 */
+	public static function video_url( string $path ): string {
+		return self::uploads_url( $path, '/\.(mp4|mov)$/i' );
+	}
+
+	/**
+	 * Public URL of a readable file in the uploads directory whose name matches the pattern ('' otherwise).
+	 *
+	 * @param string $path    Local file path.
+	 * @param string $pattern File name pattern.
+	 */
+	private static function uploads_url( string $path, string $pattern ): string {
+		if ( '' === $path || ! is_readable( $path ) || ! preg_match( $pattern, $path ) ) {
 			return '';
 		}
 
