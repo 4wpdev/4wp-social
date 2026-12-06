@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.8.2
+Stable tag: 0.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,12 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.8.3 =
+* Queue: an empty or missing 4WP Planner no longer blocks publishing. New setting "Who lets a queued job start": the queue (automatic, default) or 4WP Planner. In automatic mode every queued job goes at its time; 4WP Planner can still hold a job. Planner mode applies only while 4WP Planner is active.
+* Queue: Facebook, Instagram, TikTok and Threads jobs that were already uploaded are checked on every run, approved or not. Before, an unapproved job stopped being checked after the upload and was closed as "stuck" two hours later.
+* "Run now" approves the job.
+* Admin on phones: the queue list and "Who is in the queue now" show each job as a card; before, the columns overlapped and the page scrolled sideways.
 
 = 0.8.2 =
 * Threads: video posts. A package with a video (MP4 / MOV in the Media Library) is published as a Threads VIDEO; without a video — the cover image; without both — text with a link preview. The job stays "processing" while Meta prepares the video.

@@ -62,6 +62,15 @@ $forwp_social_actions = Admin_Menu::actions();
 		</label>
 
 		<div class="forwp-social-field">
+			<label class="forwp-social-field__label" for="forwp-social-approval"><?php esc_html_e( 'Who lets a queued job start', '4wp-social' ); ?></label>
+			<select id="forwp-social-approval" name="forwp_social_settings[approval]">
+				<option value="auto" <?php selected( 'auto', $settings['approval'] ?? 'auto' ); ?>><?php esc_html_e( 'The queue (automatic)', '4wp-social' ); ?></option>
+				<option value="planner" <?php selected( 'planner', $settings['approval'] ?? 'auto' ); ?>><?php esc_html_e( '4WP Planner', '4wp-social' ); ?></option>
+			</select>
+			<p class="forwp-social-field__help"><?php esc_html_e( 'Automatic: every queued job goes at its time; 4WP Planner can still hold a job. 4WP Planner: a job goes only after it is approved there. While 4WP Planner is not active the queue always works automatically. "Run now" approves the job.', '4wp-social' ); ?></p>
+		</div>
+
+		<div class="forwp-social-field">
 			<label class="forwp-social-field__label" for="forwp-social-delay"><?php esc_html_e( 'Delay after the post goes live (minutes)', '4wp-social' ); ?></label>
 			<input type="number" min="0" max="10080" id="forwp-social-delay" name="forwp_social_settings[delay_minutes]" value="<?php echo esc_attr( (string) $settings['delay_minutes'] ); ?>" />
 			<p class="forwp-social-field__help"><?php esc_html_e( 'meta.json "republish": { "delay_hours", "delay_minutes" } overrides this per package. The editor button always publishes at once.', '4wp-social' ); ?></p>

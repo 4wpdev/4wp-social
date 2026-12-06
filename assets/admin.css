@@ -472,3 +472,32 @@ details.forwp-social-devmode > summary { margin-bottom: 8px; }
 .forwp-social-qstatus__table td { vertical-align: top; }
 .forwp-social-qstatus__msg { color: #646970; }
 .forwp-social-qstatus__empty { color: #50575e; margin: 0; }
+
+/* Queue on phones: table rows become cards (fixed column widths left the content column 0px wide). */
+@media (max-width: 782px) {
+	.forwp-social-queue { display: block; table-layout: auto; }
+	.forwp-social-queue thead { display: none; }
+	.forwp-social-queue tbody, .forwp-social-queue tr, .forwp-social-queue th, .forwp-social-queue td { display: block; width: auto; }
+	.forwp-social-queue__job { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "net status" "text text" "dates dates" "actions actions"; border-bottom: 1px solid #f0f0f1; background: #fff; }
+	.forwp-social-queue__job td { border-bottom: 0; min-width: 0; padding: 6px 12px; }
+	.forwp-social-queue__job.forwp-social-queue__job--failed { background: #fdf5f5; }
+	.forwp-social-queue__job td.forwp-social-queue__platform { grid-area: net; padding-top: 10px; }
+	.forwp-social-queue__job td.forwp-social-queue__status { grid-area: status; padding-top: 10px; text-align: right; }
+	.forwp-social-queue__job td.forwp-social-queue__content { grid-area: text; }
+	.forwp-social-queue__job td.forwp-social-queue__dates { grid-area: dates; white-space: normal; }
+	.forwp-social-queue__job td.forwp-social-queue__actions { grid-area: actions; padding-bottom: 10px; }
+	.forwp-social-queue__status .forwp-social-queue__msg { text-align: left; }
+	.forwp-social-queue__post-row th { overflow-wrap: anywhere; }
+
+	.forwp-social-qstatus { padding: 12px; }
+	.forwp-social-qstatus__head { flex-wrap: wrap; }
+	.forwp-social-qstatus__table thead { display: none; }
+	.forwp-social-qstatus__table, .forwp-social-qstatus__table tbody, .forwp-social-qstatus__table td { display: block; width: auto; }
+	.forwp-social-qstatus__table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "id state" "post post" "net net" "why why"; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid #f0f0f1; }
+	.forwp-social-qstatus__table td { min-width: 0; padding: 0 8px; overflow-wrap: anywhere; }
+	.forwp-social-qstatus__table td:nth-child(1) { grid-area: id; }
+	.forwp-social-qstatus__table td:nth-child(2) { grid-area: post; }
+	.forwp-social-qstatus__table td:nth-child(3) { grid-area: net; color: #50575e; }
+	.forwp-social-qstatus__table td:nth-child(4) { grid-area: state; text-align: right; }
+	.forwp-social-qstatus__table td:nth-child(5) { grid-area: why; }
+}

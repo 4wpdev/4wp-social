@@ -135,8 +135,9 @@ final class Queue {
 					$expired[] = (int) $job->id;
 					continue;
 				}
-				if ( ! Job_Repository::is_approved( $job ) ) {
-					++$waiting; // Waits for approval in 4WP Planner; the next job gets its turn.
+				// Approval decides whether a job starts. A job already on the platform (processing) is always checked.
+				if ( Job_Repository::QUEUED === (string) $job->status && ! Job_Repository::is_approved( $job ) ) {
+					++$waiting; // Held or waiting in 4WP Planner; the next job gets its turn.
 					continue;
 				}
 				$service->run( $job );

@@ -650,6 +650,7 @@ final class Admin_Menu {
 				);
 			}
 			$repo->update( $id, $fields );
+			$repo->approve( $id, true ); // Sent by hand = approved: the queue keeps checking it after the upload.
 			Queue::run( $id );
 		}
 

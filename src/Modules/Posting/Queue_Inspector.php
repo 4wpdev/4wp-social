@@ -74,7 +74,7 @@ final class Queue_Inspector {
 			'now'               => $now,
 			'environment'       => wp_get_environment_type(),
 			'auto_publish'      => $auto,
-			'approval_required' => (bool) apply_filters( 'forwp_social_require_approval', true, null ),
+			'approval_required' => Job_Repository::approval_required(),
 			'cron_disabled'     => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
 			'next_run'          => (int) wp_next_scheduled( Queue::HOOK ),
 			'heartbeat'         => $heartbeat,
@@ -103,9 +103,11 @@ final class Queue_Inspector {
 		if ( Posting_Service::is_stale( $job ) ) {
 			$state  = self::STATE_STUCK;
 			$reason = __( 'Stuck in processing for over 2 hours. The next queue run marks it failed; then use Retry.', '4wp-social' );
-		} elseif ( ! Job_Repository::is_approved( $job ) ) {
+		} elseif ( Job_Repository::QUEUED === (string) $job->status && ! Job_Repository::is_approved( $job ) ) {
 			$state  = self::STATE_APPROVAL;
-			$reason = __( 'Waiting for approval in 4WP Planner. The queue passes it over until it is approved ("Run now" sends it at once).', '4wp-social' );
+			$reason = array_key_exists( 'approved', Job_Repository::options( $job ) )
+				? __( 'Held in 4WP Planner. The queue passes it over until it is approved again ("Run now" sends it at once).', '4wp-social' )
+				: __( 'Waiting for approval in 4WP Planner (approval mode "Planner"). The queue passes it over until it is approved ("Run now" sends it at once).', '4wp-social' );
 		} elseif ( ! $polling && 'future' === $status ) {
 			$state = self::STATE_SCHEDULED;
 			/* translators: %s: publish date. */

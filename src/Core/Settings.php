@@ -36,6 +36,8 @@ final class Settings {
 				'json_ld'   => true,
 			),
 			'auto_publish'     => false,
+			// Who lets a queued job start: the queue itself (auto) or 4WP Planner (planner, only while it is active).
+			'approval'         => 'auto',
 			'delay_minutes'    => 0,
 			'manual_delay_minutes' => 1440,
 			// Off while 4WP SEO Helper still sends its own reminder: two plugins, two messages.
@@ -112,6 +114,11 @@ final class Settings {
 			$privacy = 'public';
 		}
 
+		$approval = sanitize_key( (string) ( $input['approval'] ?? $current['approval'] ) );
+		if ( ! in_array( $approval, array( 'auto', 'planner' ), true ) ) {
+			$approval = 'auto';
+		}
+
 		$language = sanitize_key( (string) ( $input['caption_language'] ?? $current['caption_language'] ) );
 
 		$video_in = isset( $input['video'] ) && is_array( $input['video'] ) ? $input['video'] : array();
@@ -129,6 +136,7 @@ final class Settings {
 				'modules'          => $modules,
 				'video'            => $video,
 				'auto_publish'     => ! empty( $input['auto_publish'] ),
+				'approval'         => $approval,
 				'delay_minutes'    => max( 0, min( 10080, (int) ( $input['delay_minutes'] ?? 0 ) ) ),
 				'manual_delay_minutes' => max( 0, min( 10080, (int) ( $input['manual_delay_minutes'] ?? $current['manual_delay_minutes'] ) ) ),
 				'manual_notify'    => ! empty( $input['manual_notify'] ),

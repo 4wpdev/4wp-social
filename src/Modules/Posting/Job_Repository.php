@@ -7,6 +7,7 @@
 
 namespace ForWP\Social\Modules\Posting;
 
+use ForWP\Social\Core\Settings;
 use ForWP\Social\Database\Schema;
 
 defined( 'ABSPATH' ) || exit;
@@ -117,16 +118,40 @@ final class Job_Repository {
 	}
 
 	/**
-	 * Whether the queue may publish this job on its own: approved in 4WP Planner
-	 * (filter forwp_social_require_approval = false turns the gate off).
+	 * Whether the queue may publish this job on its own.
+	 *
+	 * - Held in 4WP Planner ("approved": false) → waits, in any mode.
+	 * - Approved in 4WP Planner or by "Run now" ("approved": true) → goes.
+	 * - No decision yet → goes, unless the approval mode is "planner" and 4WP Planner is active.
+	 *   A missing or broken Planner never blocks the queue.
 	 *
 	 * @param object $job Job row.
 	 */
 	public static function is_approved( object $job ): bool {
-		if ( ! apply_filters( 'forwp_social_require_approval', true, $job ) ) {
-			return true;
+		$options = self::options( $job );
+		if ( array_key_exists( 'approved', $options ) ) {
+			return (bool) $options['approved'];
 		}
-		return ! empty( self::options( $job )['approved'] );
+
+		return ! self::approval_required( $job );
+	}
+
+	/**
+	 * Whether jobs without a decision wait for 4WP Planner (filter forwp_social_require_approval).
+	 *
+	 * @param object|null $job Job row (null for the queue as a whole).
+	 */
+	public static function approval_required( ?object $job = null ): bool {
+		$required = 'planner' === Settings::get( 'approval', 'auto' ) && self::planner_active();
+
+		return (bool) apply_filters( 'forwp_social_require_approval', $required, $job );
+	}
+
+	/**
+	 * 4WP Planner is loaded on this site.
+	 */
+	public static function planner_active(): bool {
+		return defined( 'FWPP_VERSION' );
 	}
 
 	/**
