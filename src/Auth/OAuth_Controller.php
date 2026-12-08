@@ -67,11 +67,12 @@ final class OAuth_Controller {
 		}
 
 		$map = array(
-			Google_OAuth_Provider::SLUG => new Google_OAuth_Provider(),
-			TikTok_OAuth_Provider::SLUG => new TikTok_OAuth_Provider(),
-			Meta_OAuth_Provider::SLUG   => new Meta_OAuth_Provider(),
+			Google_OAuth_Provider::SLUG    => new Google_OAuth_Provider(),
+			TikTok_OAuth_Provider::SLUG    => new TikTok_OAuth_Provider(),
+			Meta_OAuth_Provider::SLUG      => new Meta_OAuth_Provider(),
 			Pinterest_OAuth_Provider::SLUG => new Pinterest_OAuth_Provider(),
 			Threads_OAuth_Provider::SLUG   => new Threads_OAuth_Provider(),
+			Tumblr_OAuth_Provider::SLUG    => new Tumblr_OAuth_Provider(),
 		);
 
 		/**
@@ -304,9 +305,9 @@ final class OAuth_Controller {
 		$provider = $this->provider( $platform );
 		$label    = $provider ? $provider->get_account_label( $token ) : '';
 		if ( '' !== $label ) {
-			$store              = new Token_Store( $platform );
-			$tokens             = $store->get();
-			$tokens['account']  = $label;
+			$store               = new Token_Store( $platform );
+			$tokens              = $store->get();
+			$tokens['account']   = $label;
 			$tokens['tested_at'] = gmdate( 'c' );
 			$store->save( $tokens );
 		}

@@ -39,6 +39,7 @@ final class Platform_Registry {
 			array( 'instagram.com', 'Instagram', 'instagram.com', 'https://www.instagram.com/', false ),
 			array( 'pinterest.com', 'Pinterest', 'pinterest.com', 'https://www.pinterest.com/pin-creation-tool/', true ),
 			array( 'threads.net', 'Threads', 'threads.net', 'https://www.threads.com/', false ),
+			array( 'tumblr.com', 'Tumblr', 'tumblr.com', 'https://www.tumblr.com/new', false ),
 		);
 
 		$out = array();
@@ -63,7 +64,7 @@ final class Platform_Registry {
 	/**
 	 * Platforms added after a site saved its list (shown once, disabled; the user can delete them).
 	 */
-	private const ADDED = array( 'pinterest.com', 'threads.net' );
+	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com' );
 
 	/**
 	 * Add new default platforms to a saved list, once per key.

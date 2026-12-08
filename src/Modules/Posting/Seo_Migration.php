@@ -107,7 +107,18 @@ final class Seo_Migration {
 			'skipped' => array(),
 		);
 		if ( ! taxonomy_exists( self::TAXONOMY ) ) {
-			return $out;
+			// SEO Helper no longer registers it; terms stay in the database, read them privately.
+			register_taxonomy(
+				self::TAXONOMY,
+				array(),
+				array(
+					'public'       => false,
+					'show_ui'      => false,
+					'show_in_rest' => false,
+					'rewrite'      => false,
+					'query_var'    => false,
+				)
+			);
 		}
 
 		$terms = get_terms(

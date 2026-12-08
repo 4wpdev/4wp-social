@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.8.3
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,7 @@ This plugin sends your video, captions, cover, title and description to the plat
 * **Pinterest API v5** — OAuth, boards, image pins, video upload (media) and video pins; api-sandbox.pinterest.com for apps with Trial access. [Terms](https://policy.pinterest.com/en/developer-guidelines), [Privacy](https://policy.pinterest.com/en/privacy-policy).
 * **Bluesky (AT Protocol, bsky.social)** — login with an app password, video upload and post. [Terms](https://bsky.social/about/support/tos), [Privacy](https://bsky.social/about/support/privacy-policy).
 * **Threads API** (Meta, graph.threads.net) — OAuth, the post text and the public URL of the cover image. [Terms](https://developers.facebook.com/terms/), [Privacy](https://privacycenter.instagram.com/policy).
+* **Tumblr API v2** (api.tumblr.com) — OAuth2, the post text, link to the post, tags and the uploaded cover image. [Terms](https://www.tumblr.com/docs/api_agreement), [Privacy](https://www.tumblr.com/privacy).
 * **DEV.to (Forem API)** — the article text, title, tags, cover URL and canonical URL, sent with your API key. [Terms](https://dev.to/terms), [Privacy](https://dev.to/privacy).
 
 OAuth tokens and app secrets are stored encrypted in your database.
@@ -56,6 +57,9 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.9.0 =
+* Tumblr: new connector (Tumblr API v2, OAuth2). One post per package: the text, the cover / featured image (uploaded, works on a local site too) and a link card to the material; package tags become Tumblr tags. The blog is the primary one of the account or the one set in Accounts. Private packages are posted as private. Over the daily Tumblr limit the job is retried later.
 
 = 0.8.3 =
 * Queue: an empty or missing 4WP Planner no longer blocks publishing. New setting "Who lets a queued job start": the queue (automatic, default) or 4WP Planner. In automatic mode every queued job goes at its time; 4WP Planner can still hold a job. Planner mode applies only while 4WP Planner is active.

@@ -18,6 +18,7 @@ use ForWP\Social\Modules\Posting\Adapters\Instagram_Reels_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Pinterest_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Threads_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\TikTok_Adapter;
+use ForWP\Social\Modules\Posting\Adapters\Tumblr_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\YouTube_Adapter;
 
 defined( 'ABSPATH' ) || exit;
@@ -68,6 +69,7 @@ final class Adapter_Registry {
 			Instagram_Reels_Adapter::SLUG => new Instagram_Reels_Adapter(),
 			Pinterest_Adapter::SLUG       => new Pinterest_Adapter(),
 			Threads_Adapter::SLUG         => new Threads_Adapter(),
+			Tumblr_Adapter::SLUG          => new Tumblr_Adapter(),
 		);
 
 		/**

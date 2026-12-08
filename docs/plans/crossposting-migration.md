@@ -34,6 +34,7 @@
 ## Крок 7. Розширення
 - Перевести на `forwp-social/v1`.
 
-## Крок 8. Вимкнення в SEO Helper
-- Старі маршрути `forwp-seo/v1/crosspost*` — проксі на Social один реліз, потім видалити.
-- Модуль `CrossPosting` у SEO Helper видалити.
+## Крок 8. Вимкнення в SEO Helper — ✅ 2026-12-08 (SEO Helper 2.12.0)
+- Фінальне рішення автора: модуль `CrossPosting` видалено повністю, без проксі-релізу; маршрути `forwp-seo/v1/crosspost*` прибрано.
+- Дані в БД (мета постів, опції, терміни `forwp_platform`) лишаються; `migrate-seo` сам реєструє `forwp_platform` для читання.
+- Тема 4wpdev більше не вмикає `MODULE_CROSSPOSTING` (константи немає).
