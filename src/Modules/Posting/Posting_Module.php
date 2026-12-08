@@ -45,6 +45,7 @@ final class Posting_Module implements Module_Interface {
 		Abilities::boot();
 		Manual_Flow::boot();
 		Status_Column::boot();
+		Platforms_Block::boot();
 		Rest_Crosspost::register();
 		Rest_Platforms::register();
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
