@@ -1,30 +1,84 @@
-# Backlog
+# Задачі 4WP Social
 
-Open tasks found in production use. Move a task to its own plan in `docs/plans/` when work starts.
+Єдиний перелік задач проєкту. Оновлено: 2026-12-13.
 
-## dev.to: cover image is not sent
+```mermaid
+flowchart LR
+  subgraph DO["Зробити"]
+    direction TB
+    D["2. dev.to: обкладинка"]
+    SR["9. Кроспостинг: серії й категорії"]
+    AN["10. Аналітика"]
+  end
+  subgraph YOU["Чекає автора"]
+    direction TB
+    H["1. Hashnode: перевірка на Local"]
+    S["8. SEO: окрема панель"]
+    G["3. Дублі FB / IG: дані з проду"]
+    T["4. TikTok: реліз, аудит, scopes"]
+    M["5. Meta Reels: налаштування"]
+    TH["6. Threads: ключі, тест"]
+    Q["7. Черга: перевірка на Local"]
+  end
+  subgraph OK["Закрито в 0.8.1"]
+    direction TB
+    Q1["Черга: блокування"]
+    Q2["Черга: завислі завдання"]
+    A["Аналітика: таблиця метрик"]
+  end
+  DO --> YOU --> OK
+```
 
-- Seen: 2026-12-02, job #197 (post 8943, "WP-CLI 3.0", source `package`). The article was published, but without a cover image.
-- Expected: the package cover (`cover.png` next to `dev.to.md`) shows up as the article's `main_image`.
-- Check: how the dev.to adapter builds `main_image`. It must be a public URL; a local path or a Drive reference will not work.
+## Відкриті
 
-## Queue: unapproved jobs block the queue
+| № | Задача | Статус | Наступний крок | Деталі |
+|---|---|---|---|---|
+| 1 | Hashnode: постинг через API | код готовий, чекає автора | дозволити адресу на Local, ввести токен | [hashnode-posting.md](hashnode-posting.md) |
+| 2 | dev.to: обкладинка не передається | зробити | знайти причину | [нижче](#2-devto-обкладинка-не-передається) |
+| 3 | Захист від дублів FB / IG | чекає автора | дані й логи з проду, далі код | [duplicate-guard.md](duplicate-guard.md) |
+| 4 | TikTok: реліз, аудит, Display API scopes | чекає автора **(уточнити)** | підтвердити, що вже зроблено | [direct-post](tiktok-direct-post-ux.md), [scopes](tiktok-optional-scopes.md) |
+| 5 | Meta Reels: налаштування застосунку | чекає автора **(уточнити)** | підтвердити, що вже зроблено | [meta-reels.md](meta-reels.md) |
+| 6 | Threads: ключі, Connect, тест | чекає автора **(уточнити)** | підтвердити, що вже зроблено | [threads-posting.md](threads-posting.md) |
+| 7 | Черга: перевірка нового вигляду на Local | чекає автора **(уточнити)** | підтвердити, що вже зроблено | [queue-redesign.md](queue-redesign.md) |
+| 8 | 4WP SEO Helper: окрема панель і ревізія застарілого | чекає автора | уточнити, де саме панель | [нижче](#8-4wp-seo-helper-окрема-панель-і-ревізія) |
+| 9 | Кроспостинг: серії, категорії тощо під час публікації (напр. Series у Hashnode) | пропрацювати | описати, що має кожна платформа | — |
+| 10 | Аналітика: окрема задача | пропрацювати | визначити обсяг | — |
 
-- `Job_Repository::due()` takes `LIMIT 2` (Queue::BATCH) of the oldest queued/processing jobs. `Queue::run()` only skips unapproved jobs after that.
-- Result: two old unapproved jobs (#162, #159 from 2026-11-22) took up the batch on every run, and newer jobs never ran. Only "Run now" worked.
-- Fix: filter approval in the query (or keep scanning past skipped jobs until the batch is filled).
+## Закриті
 
-## Queue: processing jobs stuck for days
+Закрито за changelog 0.8.1; на проді не перевірено **(уточнити)**.
 
-- On 2026-12-02 there were jobs still processing since 2026-11-23 (#177, #178, #182, #194, …). The UI cannot delete a processing job.
-- Fix: after a timeout (for example 24 h), set a processing job to failed with a message, so it can be retried or deleted from the UI.
-- Clean up the old queued/processing jobs through the UI or the plugin, never with raw SQL on prod.
+| Задача | Рішення |
+|---|---|
+| Непогоджені завдання блокували чергу | більше не враховуються в ліміті запуску |
+| Завдання висіли в `processing` днями | через 2 години отримують статус failed, доступний Retry |
+| Аналітика без денних графіків | таблиця метрик створюється як InnoDB |
 
-## Analytics: no daily charts (TikTok and others)
+## Деталі
 
-- Seen: 2026-12-02, Analytics → TikTok: "No daily data for this period yet" after "Fetch now". The charts used to show.
-- Prod facts: `forwp_social_db_version` = 3, but the table `wp_forwp_social_metrics` (`Metrics_Store::TABLE`) does not exist; only `wp_forwp_social_jobs` does. The option `forwp_social_analytics_snapshots` holds only the latest snapshot per platform.
-- So daily rows have nowhere to go. The schema upgrade marked version 3 while `create_metrics_table()` did not create the table (dbDelta fails silently).
-- Check: run `Metrics_Store` SQL by hand on a copy to see the dbDelta/MySQL error; make `maybe_upgrade()` bump the version only when both tables exist; add a health check in the Analytics tab.
-- Cause (2026-12-02): prod MySQL 5.7.36 has `default_storage_engine = MyISAM` (max key 1000 bytes). Metrics PK `(platform varchar(64), day, item varchar(191))` in utf8mb4 = 256 + 3 + 764 = 1023 bytes > 1000, so CREATE TABLE fails. Deleting `forwp_social_db_version` re-ran the upgrade, same result.
-- Fix: add `ENGINE=InnoDB` to the table SQL (both tables) and/or shorten `platform` to varchar(32); bump `DB_VERSION`.
+### 2. dev.to: обкладинка не передається
+
+- **Помічено:** 2026-12-02, завдання #197 (пост 8943, «WP-CLI 3.0», джерело `package`). Стаття вийшла без обкладинки.
+- **Очікується:** `cover.png` поруч із `dev.to.md` стає `main_image` статті.
+- **Перевірити:** `Package_Reader.php` (формує `main_image`) і `DevTo_Adapter.php` (передає його). Потрібен публічний URL; локальний шлях чи посилання Drive не спрацюють.
+
+### 8. 4WP SEO Helper: окрема панель і ревізія
+
+Додано 2026-12-12. Код в іншому репозиторії (`4wp-seo-helper`), потрібен окремий дозвіл. Там у `TODO.md` вже є споріднена задача P2 про бокову панель.
+
+Що зараз бачить редактор поста:
+
+```mermaid
+flowchart LR
+  E["Редактор поста"] --> A["Панель 4WP SEO Helper"]
+  E --> B["Метабокс 4wp SEO"]
+  E --> C["Панель відеосторінки"]
+  A --> A1["Yoast, Search Console, Schema, JSON-LD, Validation, LLMS.txt"]
+```
+
+Кандидати на ревізію (попередній огляд, нічого не видалено):
+
+- `assets/js/editor-sidebar.js`: підключення в коді не знайдено, схоже на залишок **(уточнити)**.
+- `includes/Schema/TechArticle.php`: старий мета-ключ `_4wp_seo_techarticle_enabled`.
+- `includes/Gsc/PropertyResolver.php`: метод позначено `@deprecated` з 1.2.1.
+- `includes/Admin/Menu.php`: `handle_legacy_routes()`, переадресації старих адрес.

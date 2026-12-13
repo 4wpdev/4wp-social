@@ -283,6 +283,15 @@ final class Rest_Crosspost {
 				'{{original.title}}' => get_the_title( $post_id ),
 			)
 		);
+		if ( '' !== $parsed['body'] ) {
+			$body = Article_Parser::filter_body( $parsed['body'], $post_id, $key );
+			if ( is_wp_error( $body ) ) {
+				// Not ready to publish: the extension shows the error instead of posting raw code.
+				$error = '' !== $error ? $error : $body->get_error_message();
+			} else {
+				$parsed['body'] = $body;
+			}
+		}
 
 		return array(
 			'post_id'  => $post_id,

@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.9.0
+Stable tag: 0.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,7 @@ This plugin sends your video, captions, cover, title and description to the plat
 * **Threads API** (Meta, graph.threads.net) — OAuth, the post text and the public URL of the cover image. [Terms](https://developers.facebook.com/terms/), [Privacy](https://privacycenter.instagram.com/policy).
 * **Tumblr API v2** (api.tumblr.com) — OAuth2, the post text, link to the post, tags and the uploaded cover image. [Terms](https://www.tumblr.com/docs/api_agreement), [Privacy](https://www.tumblr.com/privacy).
 * **DEV.to (Forem API)** — the article text, title, tags, cover URL and canonical URL, sent with your API key. [Terms](https://dev.to/terms), [Privacy](https://dev.to/privacy).
+* **Hashnode (GraphQL API, gql-beta.hashnode.com)** — the article text, title, description, tags, cover URL and canonical URL, sent with your Personal Access Token. [Terms](https://hashnode.com/terms), [Privacy](https://hashnode.com/privacy-policy).
 
 OAuth tokens and app secrets are stored encrypted in your database.
 
@@ -57,6 +58,11 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.10.0 =
+* Block editor: the Media, Articles and Manual boxes moved from the Post tab to their own 4WP Social panel (share icon in the top bar). The classic editor keeps the boxes.
+* Hashnode: new connector (GraphQL API, Personal Access Token). Articles from the package file with title, tags, cover and canonical URL; choose the blog in Accounts. Public packages are published, others are saved as drafts; "Publish again" updates the same article. On sites with a saved platform list, choose the Hashnode connector in Platforms.
+* Articles: new filter forwp_social_article_body runs on the Markdown body before cross-posting (API and extension). 4WP Advanced Code uses it to replace ```mermaid fences with the diagram's static PNG; if a diagram has no PNG yet, publishing stops with a clear error.
 
 = 0.9.0 =
 * Tumblr: new connector (Tumblr API v2, OAuth2). One post per package: the text, the cover / featured image (uploaded, works on a local site too) and a link card to the material; package tags become Tumblr tags. The blog is the primary one of the account or the one set in Accounts. Private packages are posted as private. Over the daily Tumblr limit the job is retried later.

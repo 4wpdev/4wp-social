@@ -57,6 +57,6 @@ defined( 'ABSPATH' ) || exit;
 			</li>
 		<?php endforeach; ?>
 	</ul>
-	<p><button type="button" class="button button-small forwp-social-notify"><?php esc_html_e( 'Send Telegram reminder', '4wp-social' ); ?></button></p>
+	<p><button type="button" class="button button-primary forwp-social-notify"><?php esc_html_e( 'Send Telegram reminder', '4wp-social' ); ?></button></p>
 	<div class="forwp-social-manual-msg" aria-live="polite"></div>
 </div>

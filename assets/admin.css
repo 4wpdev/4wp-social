@@ -501,3 +501,13 @@ details.forwp-social-devmode > summary { margin-bottom: 8px; }
 	.forwp-social-qstatus__table td:nth-child(4) { grid-area: state; text-align: right; }
 	.forwp-social-qstatus__table td:nth-child(5) { grid-area: why; }
 }
+
+/* Block editor: the box content lives in the 4WP Social sidebar (editor-sidebar.js). */
+.postbox.forwp-social-moved {
+	display: none !important;
+}
+
+/* Editor boxes: no frame or inner spacing (post-platforms.css styles the front-end block with the same class). */
+.forwp-social-box .forwp-social-platforms,
+.forwp-social-manual-box .forwp-social-platforms { background: none; border: 0; padding: 0; }
+.forwp-social-box .forwp-social-platforms li > .forwp-social-link { margin-left: 0; }

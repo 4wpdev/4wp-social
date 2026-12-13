@@ -15,7 +15,7 @@ use ForWP\Social\Rest\Rest_Platforms;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * YouTube, TikTok and Bluesky video and DEV.to article cross-posting through the platform APIs, plus manual platforms.
+ * YouTube, TikTok and Bluesky video, DEV.to and Hashnode article cross-posting through the platform APIs, plus manual platforms.
  */
 final class Posting_Module implements Module_Interface {
 
@@ -30,7 +30,7 @@ final class Posting_Module implements Module_Interface {
 	}
 
 	public function get_description(): string {
-		return __( 'Publish your posts to social platforms: video to YouTube, TikTok and Bluesky, articles to DEV.to, from a meta.json package.', '4wp-social' );
+		return __( 'Publish your posts to social platforms: video to YouTube, TikTok and Bluesky, articles to DEV.to and Hashnode, from a meta.json package.', '4wp-social' );
 	}
 
 	public function is_implemented(): bool {

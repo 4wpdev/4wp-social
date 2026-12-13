@@ -281,5 +281,40 @@ final class Post_Metabox {
 				),
 			)
 		);
+
+		if ( $screen->is_block_editor() ) {
+			self::enqueue_sidebar();
+		}
+	}
+
+	/**
+	 * Block editor: show the boxes in their own sidebar. The classic editor keeps them as meta boxes.
+	 *
+	 * @return void
+	 */
+	private static function enqueue_sidebar(): void {
+		$js = FORWP_SOCIAL_PATH . 'assets/editor-sidebar.js';
+		wp_enqueue_script( 'forwp-social-sidebar', FORWP_SOCIAL_URL . 'assets/editor-sidebar.js', array( 'forwp-social-metabox', 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components' ), is_readable( $js ) ? (string) filemtime( $js ) : FORWP_SOCIAL_VERSION, true );
+		wp_localize_script(
+			'forwp-social-sidebar',
+			'forwpSocialSidebar',
+			array(
+				'title' => __( '4WP Social', '4wp-social' ),
+				'boxes' => array(
+					array(
+						'id'    => 'forwp-social',
+						'title' => __( 'Media Platforms', '4wp-social' ),
+					),
+					array(
+						'id'    => 'forwp-social-articles',
+						'title' => __( 'Articles', '4wp-social' ),
+					),
+					array(
+						'id'    => 'forwp-social-manual',
+						'title' => __( 'Manual', '4wp-social' ),
+					),
+				),
+			)
+		);
 	}
 }

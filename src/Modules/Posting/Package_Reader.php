@@ -212,6 +212,11 @@ final class Package_Reader implements Media_Source_Interface {
 			return new WP_Error( 'forwp_social_no_article', __( 'The article text file of this platform is missing or empty.', '4wp-social' ) );
 		}
 
+		$body = Article_Parser::filter_body( $parsed['body'], $post_id, (string) ( $data['platform'] ?? '' ) );
+		if ( is_wp_error( $body ) ) {
+			return $body;
+		}
+
 		$fields = $parsed['fields'];
 		$entry  = $data['entry'];
 		$cover  = (int) ( $item['cover_id'] ?? 0 );
@@ -222,7 +227,7 @@ final class Package_Reader implements Media_Source_Interface {
 			$data['tags'] = array_map( 'trim', explode( ',', trim( $fields['tags'], '[] ' ) ) );
 		}
 		$data['article'] = array(
-			'body'          => $parsed['body'],
+			'body'          => $body,
 			'canonical_url' => self::first_filled( (string) ( $fields['canonical_url'] ?? '' ), $permalink ),
 			'main_image'    => self::first_filled( (string) ( $fields['main_image'] ?? '' ), (string) ( $fields['cover_image'] ?? '' ), $cover ? (string) wp_get_attachment_url( $cover ) : '' ),
 			'series'        => self::first_filled( (string) ( $fields['series'] ?? '' ), (string) ( $entry['series'] ?? '' ) ),

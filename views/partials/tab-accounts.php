@@ -261,4 +261,6 @@ $forwp_social_icons   = array(
 <?php require FORWP_SOCIAL_PATH . 'views/partials/account-bluesky.php'; ?>
 
 <?php require FORWP_SOCIAL_PATH . 'views/partials/account-devto.php'; ?>
+
+<?php require FORWP_SOCIAL_PATH . 'views/partials/account-hashnode.php'; ?>
 </div>

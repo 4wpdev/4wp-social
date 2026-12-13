@@ -42,7 +42,7 @@ $forwp_social_copy_example = "## Title\n```\n4WP FAQ: FAQ Schema for the Core Ac
 <div class="forwp-social-panel">
 	<h3 class="forwp-social-section-title"><?php esc_html_e( '1. Button in the post editor', '4wp-social' ); ?></h3>
 	<ol class="forwp-social-howto">
-		<li><?php esc_html_e( 'Open a post. In the sidebar find the 4WP Social box.', '4wp-social' ); ?></li>
+		<li><?php esc_html_e( 'Open a post. Press the share icon in the top bar to open the 4WP Social panel (classic editor: the 4WP Social boxes in the side column).', '4wp-social' ); ?></li>
 		<li><?php esc_html_e( 'Choose the video (MP4), optional captions (SRT) and cover from the Media Library. No cover = featured image.', '4wp-social' ); ?></li>
 		<li><?php esc_html_e( 'Tick the platforms, optionally set title, description and privacy. Empty title = post title; empty description = excerpt + link.', '4wp-social' ); ?></li>
 		<li><?php esc_html_e( 'Press "Publish to selected". The job appears in the Queue tab and runs within a minute.', '4wp-social' ); ?></li>
@@ -63,9 +63,9 @@ $forwp_social_copy_example = "## Title\n```\n4WP FAQ: FAQ Schema for the Core Ac
 </div>
 
 <div class="forwp-social-panel">
-	<h3 class="forwp-social-section-title"><?php esc_html_e( 'Text articles (DEV.to)', '4wp-social' ); ?></h3>
+	<h3 class="forwp-social-section-title"><?php esc_html_e( 'Text articles (DEV.to, Hashnode)', '4wp-social' ); ?></h3>
 	<p class="forwp-social-muted"><?php esc_html_e( 'Only for posts with a meta.json package. The "4WP Social: articles" box appears in the editor when the post has one.', '4wp-social' ); ?></p>
-	<pre class="forwp-social-code"><?php echo esc_html( '"dev.to": { "mode": "api", "file": "post-devto.md", "cover": "cover.jpg", "privacy": "public" }' ); ?></pre>
+	<pre class="forwp-social-code"><?php echo esc_html( '"dev.to": { "mode": "api", "file": "post-devto.md", "cover": "cover.jpg", "privacy": "public" }' . "\n" . '"hashnode.com": { "mode": "api", "file": "hashnode.com.md", "cover": "cover.jpg", "privacy": "public" }' ); ?></pre>
 	<p class="forwp-social-muted" style="margin-top:12px"><?php esc_html_e( 'The file holds optional front matter (title, description, tags, canonical_url, main_image, series, published), an optional "# Title" and the Markdown body. {{original.url}} and {{original.title}} are replaced. Without canonical_url the article points to the post.', '4wp-social' ); ?></p>
 </div>
 

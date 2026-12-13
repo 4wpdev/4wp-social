@@ -51,4 +51,26 @@ final class Article_Parser {
 			'fields' => $fields,
 		);
 	}
+
+	/**
+	 * Let other plugins rewrite the Markdown body before it leaves the site
+	 * (e.g. 4WP Advanced Code swaps ```mermaid fences for the static PNG).
+	 *
+	 * @param string $body     Markdown body.
+	 * @param int    $post_id  Post id.
+	 * @param string $platform Platform key.
+	 * @return string|\WP_Error WP_Error when the body cannot be published as is.
+	 */
+	public static function filter_body( string $body, int $post_id, string $platform ) {
+		/**
+		 * Markdown article body for cross-posting.
+		 *
+		 * @param string|\WP_Error $body     Body.
+		 * @param int              $post_id  Post id.
+		 * @param string           $platform Platform key.
+		 */
+		$filtered = apply_filters( 'forwp_social_article_body', $body, $post_id, $platform );
+
+		return is_string( $filtered ) || is_wp_error( $filtered ) ? $filtered : $body;
+	}
 }

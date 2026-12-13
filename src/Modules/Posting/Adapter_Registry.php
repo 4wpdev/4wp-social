@@ -14,6 +14,7 @@ use ForWP\Social\Contracts\Text_Capable_Interface;
 use ForWP\Social\Modules\Posting\Adapters\Bluesky_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\DevTo_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Facebook_Reels_Adapter;
+use ForWP\Social\Modules\Posting\Adapters\Hashnode_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Instagram_Reels_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Pinterest_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Threads_Adapter;
@@ -65,6 +66,7 @@ final class Adapter_Registry {
 			TikTok_Adapter::SLUG          => new TikTok_Adapter(),
 			Bluesky_Adapter::SLUG         => new Bluesky_Adapter(),
 			DevTo_Adapter::SLUG           => new DevTo_Adapter(),
+			Hashnode_Adapter::SLUG        => new Hashnode_Adapter(),
 			Facebook_Reels_Adapter::SLUG  => new Facebook_Reels_Adapter(),
 			Instagram_Reels_Adapter::SLUG => new Instagram_Reels_Adapter(),
 			Pinterest_Adapter::SLUG       => new Pinterest_Adapter(),
