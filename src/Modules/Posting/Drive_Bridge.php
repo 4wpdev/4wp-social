@@ -47,6 +47,6 @@ final class Drive_Bridge {
 			return;
 		}
 
-		( new Posting_Service() )->enqueue_post( (int) $post->ID );
+		( new Posting_Service() )->enqueue_post( (int) $post->ID, null, false, array(), array(), array(), true );
 	}
 }

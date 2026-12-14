@@ -222,36 +222,34 @@ final class Post_Metabox {
 		$js  = FORWP_SOCIAL_PATH . 'assets/post-metabox.js';
 		wp_enqueue_style( 'forwp-social-admin', FORWP_SOCIAL_URL . 'assets/admin.css', array(), is_readable( $css ) ? (string) filemtime( $css ) : FORWP_SOCIAL_VERSION );
 		wp_enqueue_script( 'forwp-social-metabox', FORWP_SOCIAL_URL . 'assets/post-metabox.js', array( 'wp-api-fetch', 'jquery' ), is_readable( $js ) ? (string) filemtime( $js ) : FORWP_SOCIAL_VERSION, true );
+		$states = array( Job_Repository::QUEUED, Job_Repository::PROCESSING, Job_Repository::PUBLISHED, Job_Repository::FAILED );
 		wp_localize_script(
 			'forwp-social-metabox',
 			'forwpSocialMetabox',
 			array(
 				'i18n'   => array(
-					'choose'       => __( 'Choose file', '4wp-social' ),
-					'pick'         => __( 'Select at least one platform.', '4wp-social' ),
-					'queued'       => __( 'Queued. Status updates every minute.', '4wp-social' ),
-					'queuedBtn'    => __( 'Queued…', '4wp-social' ),
-					'working'      => __( 'Publishing…', '4wp-social' ),
-					'doneBtn'      => __( 'Published ✓', '4wp-social' ),
-					'retryBtn'     => __( 'Retry', '4wp-social' ),
-					'posted'       => __( 'posted', '4wp-social' ),
-					'skipped'      => __( 'Skipped', '4wp-social' ),
-					'skippedShort' => __( 'skipped', '4wp-social' ),
-					'reasons'      => array(
+					'choose'      => __( 'Choose file', '4wp-social' ),
+					'pick'        => __( 'Select at least one platform.', '4wp-social' ),
+					'queued'      => __( 'Queued. Status updates every minute.', '4wp-social' ),
+					'scheduleBtn' => __( 'Schedule selected', '4wp-social' ),
+					'working'     => __( 'Publishing…', '4wp-social' ),
+					'statuses'    => array_combine( $states, array_map( array( Status_Column::class, 'status_label' ), $states ) ),
+					'skipped'     => __( 'Skipped', '4wp-social' ),
+					'reasons'     => array(
 						'not_declared'   => __( 'meta.json has no entry for this platform and no package video to reuse.', '4wp-social' ),
 						'no_article'     => __( 'meta.json has no "mode": "api" entry with a text file for this platform.', '4wp-social' ),
 						'no_adapter'     => __( 'this platform is not available.', '4wp-social' ),
-						'already_posted' => __( 'already posted. Tick "Publish again" to post once more.', '4wp-social' ),
+						'already_posted' => __( 'already published.', '4wp-social' ),
 						'in_queue'       => __( 'already in the queue.', '4wp-social' ),
 					),
-					'failed'       => __( 'Request failed.', '4wp-social' ),
-					'saveNote'     => __( 'Unsaved post: media choices are sent with the request.', '4wp-social' ),
-					'linked'       => __( 'Linked:', '4wp-social' ),
-					'unlinked'     => __( 'Unlinked. Reload the page to link again.', '4wp-social' ),
-					'notFound'     => __( 'Nothing found by title. Paste the video ID or link below.', '4wp-social' ),
-					'markedDone'   => __( 'posted', '4wp-social' ),
-					'notifySent'   => __( 'Reminder sent.', '4wp-social' ),
-					'dateSaved'    => __( 'Date saved.', '4wp-social' ),
+					'failed'      => __( 'Request failed.', '4wp-social' ),
+					'saveNote'    => __( 'Unsaved post: media choices are sent with the request.', '4wp-social' ),
+					'linked'      => __( 'Linked:', '4wp-social' ),
+					'unlinked'    => __( 'Unlinked. Reload the page to link again.', '4wp-social' ),
+					'notFound'    => __( 'Nothing found by title. Paste the video ID or link below.', '4wp-social' ),
+					'markedDone'  => __( 'published', '4wp-social' ),
+					'notifySent'  => __( 'Reminder sent.', '4wp-social' ),
+					'dateSaved'   => __( 'Date saved.', '4wp-social' ),
 				),
 				'tiktok' => array(
 					'privacy'      => array(

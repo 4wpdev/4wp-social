@@ -35,9 +35,9 @@ defined( 'ABSPATH' ) || exit;
 				</span>
 				<span class="forwp-social-status" data-status="<?php echo esc_attr( $forwp_social_status ); ?>">
 					<?php if ( $forwp_social_done && '' !== $forwp_social_url ) : ?>
-						<a href="<?php echo esc_url( $forwp_social_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'posted', '4wp-social' ); ?></a>
+						<a href="<?php echo esc_url( $forwp_social_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'published', '4wp-social' ); ?></a>
 					<?php elseif ( $forwp_social_done ) : ?>
-						<?php esc_html_e( 'posted', '4wp-social' ); ?>
+						<?php esc_html_e( 'published', '4wp-social' ); ?>
 					<?php else : ?>
 						<?php echo esc_html( Status_Column::status_label( $forwp_social_status ) ); ?>
 					<?php endif; ?>
@@ -46,9 +46,10 @@ defined( 'ABSPATH' ) || exit;
 					<?php $forwp_social_run = (string) ( $forwp_social_entry['run_at'] ?? '' ); ?>
 					<input type="datetime-local" class="forwp-social-plan-when" value="<?php echo esc_attr( '' !== $forwp_social_run ? wp_date( 'Y-m-d\TH:i', (int) strtotime( $forwp_social_run ) ) : '' ); ?>" title="<?php esc_attr_e( 'Planned date on this platform (empty: post date + delay)', '4wp-social' ); ?>" aria-label="<?php esc_attr_e( 'Planned date on this platform', '4wp-social' ); ?>" />
 					<details class="forwp-social-mark-form">
-						<summary><?php esc_html_e( 'Mark as published', '4wp-social' ); ?></summary>
+						<?php /* translators: %s: platform name. */ ?>
+						<summary><?php echo esc_html( sprintf( __( 'Already on %s?', '4wp-social' ), (string) $forwp_social_platform['label'] ) ); ?></summary>
 						<input type="url" class="widefat forwp-social-mark-url" placeholder="<?php esc_attr_e( 'Link to the published page', '4wp-social' ); ?>" aria-label="<?php esc_attr_e( 'Link to the published page', '4wp-social' ); ?>" />
-						<button type="button" class="button button-small forwp-social-mark"><?php esc_html_e( 'Save', '4wp-social' ); ?></button>
+						<button type="button" class="button button-small forwp-social-mark"><?php esc_html_e( 'Link', '4wp-social' ); ?></button>
 						<?php if ( '' !== (string) $forwp_social_platform['url'] ) : ?>
 							<a href="<?php echo esc_url( (string) $forwp_social_platform['url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open platform', '4wp-social' ); ?></a>
 						<?php endif; ?>

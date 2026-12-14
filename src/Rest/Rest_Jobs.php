@@ -75,6 +75,11 @@ final class Rest_Jobs {
 							'type'    => 'boolean',
 							'default' => false,
 						),
+						'again'     => array(
+							'type'    => 'array',
+							'items'   => array( 'type' => 'string' ),
+							'default' => array(),
+						),
 						'schedule'  => array(
 							'type'    => 'object',
 							'default' => array(),
@@ -180,6 +185,17 @@ final class Rest_Jobs {
 	}
 
 	/**
+	 * UTC "Y-m-d H:i:s" of a job → site-time value of a datetime-local field.
+	 *
+	 * @param string $utc Job run_at.
+	 */
+	public static function local_input( string $utc ): string {
+		$time = '' !== $utc ? (int) strtotime( $utc . ' UTC' ) : 0;
+
+		return $time ? (string) wp_date( 'Y-m-d\TH:i', $time ) : '';
+	}
+
+	/**
 	 * Move a queued job to another time (never before the post goes live).
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -196,7 +212,13 @@ final class Rest_Jobs {
 			return new WP_Error( 'forwp_social_bad_date', __( 'Invalid date.', '4wp-social' ), array( 'status' => 400 ) );
 		}
 
-		$repo->update( (int) $job->id, array( 'run_at' => gmdate( 'Y-m-d H:i:s', Posting_Service::not_before_publish( (int) $job->post_id, $time ) ) ) );
+		$repo->update(
+			(int) $job->id,
+			array(
+				'run_at'  => gmdate( 'Y-m-d H:i:s', Posting_Service::not_before_publish( (int) $job->post_id, $time ) ),
+				'options' => (string) wp_json_encode( array_merge( Job_Repository::options( $job ), array( Job_Repository::DATED => 1 ) ) ),
+			)
+		);
 
 		return new WP_REST_Response( self::shape( $repo->find( (int) $job->id ) ) );
 	}
@@ -244,25 +266,34 @@ final class Rest_Jobs {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function create( WP_REST_Request $request ) {
+		// Own date per platform (editor box).
+		$dates = array();
+		foreach ( is_array( $request['schedule'] ) ? $request['schedule'] : array() as $platform => $value ) {
+			$time = self::local_time( (string) $value );
+			if ( $time ) {
+				$dates[ (string) $platform ] = $time;
+			}
+		}
+
 		$report = self::queue(
 			(int) $request['post_id'],
 			array_map( 'strval', (array) $request['platforms'] ),
 			(string) $request['source'],
 			is_array( $request['options'] ) ? $request['options'] : array(),
-			(bool) $request['force']
+			(bool) $request['force'],
+			$dates,
+			array_map( 'strval', (array) $request['again'] )
 		);
 		if ( is_wp_error( $report ) ) {
 			return $report;
 		}
 
-		// Own date per platform (editor box): never before the post goes live.
-		$repo     = new Job_Repository();
-		$schedule = is_array( $request['schedule'] ) ? $request['schedule'] : array();
+		// The editor shows when each new job starts.
+		$repo = new Job_Repository();
 		foreach ( $report as $platform => $row ) {
-			$time = self::local_time( (string) ( $schedule[ $platform ] ?? '' ) );
-			if ( $time && ! empty( $row['job_id'] ) ) {
-				$repo->update( (int) $row['job_id'], array( 'run_at' => gmdate( 'Y-m-d H:i:s', Posting_Service::not_before_publish( (int) $request['post_id'], $time ) ) ) );
-			}
+			$job = $row['job_id'] ? $repo->find( (int) $row['job_id'] ) : null;
+
+			$report[ $platform ]['run_at_local'] = $job ? self::local_input( (string) $job->run_at ) : '';
 		}
 
 		return new WP_REST_Response( $report );
@@ -276,22 +307,24 @@ final class Rest_Jobs {
 	 * @param string               $source    post|package.
 	 * @param array<string, mixed> $options   Post source options.
 	 * @param bool                 $force     Publish again.
+	 * @param array<string, int>   $dates     Own start per platform (Unix).
+	 * @param array<int, string>   $again     Platforms to publish again.
 	 * @return array<string, array{job_id: int, skipped: string}>|WP_Error
 	 */
-	public static function queue( int $post_id, array $platforms, string $source, array $options, bool $force ) {
+	public static function queue( int $post_id, array $platforms, string $source, array $options, bool $force, array $dates = array(), array $again = array() ) {
 		if ( ! get_post( $post_id ) ) {
 			return new WP_Error( 'forwp_social_no_post', __( 'Post not found.', '4wp-social' ), array( 'status' => 404 ) );
 		}
 
 		$service = new Posting_Service();
 		if ( Job_Repository::SOURCE_PACKAGE === $source ) {
-			return $service->enqueue_post( $post_id, $platforms ? $platforms : null, $force, $options );
+			return $service->enqueue_post( $post_id, $platforms ? $platforms : null, $force, $options, $dates, $again );
 		}
 		if ( ! $platforms ) {
 			return new WP_Error( 'forwp_social_no_platforms', __( 'Select at least one platform.', '4wp-social' ), array( 'status' => 400 ) );
 		}
 
-		return $service->enqueue_manual( $post_id, $platforms, $options, $force );
+		return $service->enqueue_manual( $post_id, $platforms, $options, $force, $dates, $again );
 	}
 
 	/**

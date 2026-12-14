@@ -29,6 +29,11 @@ final class Job_Repository {
 	public const SOURCE_POST    = 'post';
 
 	/**
+	 * Job option: the author chose the date, publishing the post does not move it.
+	 */
+	public const DATED = 'dated';
+
+	/**
 	 * Add a job.
 	 *
 	 * @param int                  $post_id  Post id.
@@ -187,32 +192,25 @@ final class Job_Repository {
 	}
 
 	/**
-	 * Run the queued jobs of a post now (it was just published).
+	 * Run the queued jobs of a post now (it was just published). Jobs with a date chosen by the author keep it.
 	 *
 	 * @param int $post_id Post id.
 	 */
 	public function wake( int $post_id ): void {
-		global $wpdb;
-
-		$now = current_time( 'mysql', true );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
-		$wpdb->update(
-			Schema::jobs_table(),
-			array(
-				'run_at'     => $now,
-				'updated_at' => $now,
-			),
-			array(
-				'post_id' => $post_id,
-				'status'  => self::QUEUED,
-			)
-		);
-
 		foreach ( $this->recent( $post_id, 50 ) as $job ) {
-			if ( self::QUEUED === $job->status ) {
-				Status_Index::from_job( $job );
+			if ( self::QUEUED === $job->status && ! self::is_dated( $job ) ) {
+				$this->update( (int) $job->id, array( 'run_at' => current_time( 'mysql', true ) ) );
 			}
 		}
+	}
+
+	/**
+	 * Whether the author chose the start of this job.
+	 *
+	 * @param object $job Job row.
+	 */
+	public static function is_dated( object $job ): bool {
+		return ! empty( self::options( $job )[ self::DATED ] );
 	}
 
 	/**

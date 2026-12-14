@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.10.0
+Stable tag: 0.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,13 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.10.1 =
+* Editor: each platform has its own state. A queued platform no longer locks the button for the others.
+* Articles (DEV.to, Hashnode): own publish date and "Already on …?", same as the media platforms.
+* "Publish again" is now a button in the row of a published platform; for articles it is "Update the article".
+* A date set before the post is published stays: publishing the post no longer starts that job early.
+* The button publishes at once, or on the date you set. The meta.json delay applies only to automatic publishing.
 
 = 0.10.0 =
 * Block editor: the Media, Articles and Manual boxes moved from the Post tab to their own 4WP Social panel (share icon in the top bar). The classic editor keeps the boxes.

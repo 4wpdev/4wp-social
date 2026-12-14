@@ -134,9 +134,7 @@
 			String( tt.consent ).replace( '%s', music );
 		$panel.find( '.forwp-social-tiktok__consent' ).html( consent );
 
-		if ( tiktokChecked( $box ) ) {
-			$box.find( '.forwp-social-publish' ).prop( 'disabled', !! tiktokProblem( $box ) );
-		}
+		syncButton( $box );
 	}
 
 	$( document ).on( 'change', 'input[name="forwp_social_platforms[]"][value="' + TIKTOK + '"], input[name=forwp_social_source]', function () {
@@ -146,7 +144,7 @@
 		if ( on ) {
 			tiktokLoad( $box );
 		} else {
-			$box.find( '.forwp-social-publish' ).prop( 'disabled', false );
+			syncButton( $box );
 		}
 	} );
 
@@ -191,7 +189,7 @@
 			data: { post_id: postId( $wrap ), video: video },
 		} ).then( function ( row ) {
 			$wrap.html( $( '<a target="_blank" rel="noopener"/>' ).attr( 'href', row.url ).text( i18n.linked + ' ' + row.id ) );
-			$wrap.closest( 'li' ).find( 'input[type=checkbox]' ).prop( 'checked', false );
+			markDone( $wrap.closest( '.forwp-social-row' ), row.url );
 		} ).catch( function ( err ) {
 			$msg.text( ( err && err.message ) || i18n.failed );
 		} );
@@ -237,21 +235,88 @@
 			method: 'DELETE',
 		} ).then( function () {
 			$wrap.text( i18n.unlinked );
+			$wrap.closest( '.forwp-social-row' ).find( '.forwp-social-again' ).prop( 'hidden', true );
 		} ).catch( function ( err ) {
 			$wrap.find( '.forwp-social-link-msg' ).text( ( err && err.message ) || i18n.failed );
 		} );
 	} );
 
-	// Own date per platform: sent with "Publish to selected"; a queued job moves at once.
+	// Own date per platform: sent with the button; a queued job moves at once.
 	function schedule( $box ) {
 		var out = {};
-		$box.find( '.forwp-social-when' ).each( function () {
-			if ( this.value ) {
-				out[ String( $( this ).data( 'platform' ) ) ] = this.value;
+		checkedRows( $box ).each( function () {
+			var value = $( this ).find( '.forwp-social-when' ).val();
+			if ( value ) {
+				out[ String( $( this ).data( 'platform' ) ) ] = value;
 			}
 		} );
 		return out;
 	}
+
+	function checkedRows( $box ) {
+		return $box.find( '.forwp-social-row' ).has( 'input[name="forwp_social_platforms[]"]:checked' );
+	}
+
+	// One row = one platform: its state never blocks the others.
+	function rowStatus( $row ) {
+		return $row.find( '.forwp-social-status' ).attr( 'data-status' ) || '';
+	}
+
+	function isActive( status ) {
+		return 'queued' === status || 'processing' === status;
+	}
+
+	function setStatus( $row, status, url, title ) {
+		var label = ( i18n.statuses || {} )[ status ] || status;
+		var $status = $row.find( '.forwp-social-status' ).attr( { 'data-status': status, title: title || '' } ).empty();
+		if ( 'published' === status && url ) {
+			$status.append( $( '<a target="_blank" rel="noopener"/>' ).attr( 'href', url ).text( label ) );
+		} else {
+			$status.text( label );
+		}
+		if ( 'published' === status ) {
+			$row.attr( 'data-done', '1' );
+		}
+		syncRow( $row );
+	}
+
+	function syncRow( $row ) {
+		var status = rowStatus( $row );
+		var active = isActive( status );
+		var done = '1' === $row.attr( 'data-done' );
+		var $again = $row.find( '.forwp-social-again' );
+		if ( active ) {
+			$again.attr( 'aria-pressed', 'false' );
+		}
+		var again = 'true' === $again.attr( 'aria-pressed' );
+		var off = '1' !== $row.attr( 'data-usable' ) || active || ( done && ! again );
+		var $check = $row.find( 'input[name="forwp_social_platforms[]"]' ).prop( 'disabled', off );
+		$again.prop( 'hidden', ! done || active );
+		$row.find( '.forwp-social-when' ).prop( 'hidden', 'processing' === status || ( done && ! active && ! again ) );
+		$row.find( '.forwp-social-link details' ).prop( 'hidden', done );
+		if ( off && $check.is( ':checked' ) ) {
+			$check.prop( 'checked', false ).trigger( 'change' );
+		}
+	}
+
+	function markDone( $row, url ) {
+		$row.find( '.forwp-social-when' ).attr( 'data-job-id', '' ).val( '' );
+		setStatus( $row, 'published', url );
+		syncButton( $row.closest( '.forwp-social-box' ) );
+	}
+
+	// "Publish again" / "Update the article": opens the row of a published platform, the button sends it.
+	$( document ).on( 'click', '.forwp-social-again', function ( e ) {
+		e.preventDefault();
+		var $row = $( this ).closest( '.forwp-social-row' );
+		var on = 'true' !== $( this ).attr( 'aria-pressed' );
+		$( this ).attr( 'aria-pressed', on ? 'true' : 'false' );
+		$row.find( '.forwp-social-when' ).attr( 'data-job-id', '' ).val( '' );
+		syncRow( $row );
+		if ( on ) {
+			$row.find( 'input[name="forwp_social_platforms[]"]' ).prop( 'checked', true ).trigger( 'change' );
+		}
+	} );
 
 	function dateMsg( $el, text ) {
 		$el.closest( '.forwp-social-box, .forwp-social-manual-box' ).find( '.forwp-social-result, .forwp-social-manual-msg' ).first().text( text );
@@ -260,7 +325,16 @@
 	$( document ).on( 'change', '.forwp-social-when', function () {
 		var $input = $( this );
 		var jobId = parseInt( $input.attr( 'data-job-id' ), 10 );
-		if ( ! jobId || ! this.value ) {
+		if ( ! jobId ) {
+			var $box = $input.closest( '.forwp-social-box' );
+			var $check = $input.closest( '.forwp-social-row' ).find( 'input[name="forwp_social_platforms[]"]' );
+			if ( this.value && ! $check.is( ':checked' ) ) {
+				$check.prop( 'checked', true ).trigger( 'change' );
+			}
+			syncButton( $box );
+			return;
+		}
+		if ( ! this.value ) {
 			return;
 		}
 		wp.apiFetch( {
@@ -307,11 +381,7 @@
 				via: 'manual',
 			},
 		} ).then( function ( res ) {
-			var $li = $wrap.closest( 'li' );
-			$li.find( 'input[type=checkbox]' ).prop( 'checked', false );
-			$li.find( '.forwp-social-when' ).remove();
-			$li.find( '.forwp-social-status' ).attr( 'data-status', 'published' ).empty()
-				.append( $( '<a target="_blank" rel="noopener"/>' ).attr( 'href', res.url ).text( i18n.markedDone ) );
+			markDone( $wrap.closest( '.forwp-social-row' ), res.url );
 			$wrap.html( $( '<a target="_blank" rel="noopener"/>' ).attr( 'href', res.url ).text( i18n.linked + ' ' + res.url ) );
 		} ).catch( function ( err ) {
 			$msg.text( ( err && err.message ) || i18n.failed );
@@ -350,7 +420,10 @@
 			options.tiktok = tiktokChoice( $box );
 		}
 
-		var $button = $( this ).prop( 'disabled', true ).text( i18n.working );
+		var $button = $( this );
+		$box.data( 'sending', true );
+		syncButton( $box );
+		$button.text( i18n.working );
 
 		wp.apiFetch( {
 			path: '/forwp-social/v1/jobs',
@@ -360,67 +433,52 @@
 				platforms: platforms,
 				source: $box.data( 'source' ) || $box.find( 'input[name=forwp_social_source]:checked' ).val() || 'post',
 				options: options,
-				force: $box.find( '.forwp-social-force' ).is( ':checked' ),
+				again: checkedRows( $box ).has( '.forwp-social-again[aria-pressed="true"]' ).map( function () {
+					return String( $( this ).data( 'platform' ) );
+				} ).get(),
 				schedule: schedule( $box ),
 			},
 		} ).then( function ( report ) {
 			var reasons = i18n.reasons || {};
-			var lines = Object.keys( report ).map( function ( key ) {
-				var row = report[ key ];
-				return key + ': ' + ( row.job_id ? i18n.queued : i18n.skipped + ': ' + ( reasons[ row.skipped ] || row.skipped ) );
-			} );
-			$out.html( lines.map( function ( line ) {
-				return $( '<div/>' ).text( line ).prop( 'outerHTML' );
-			} ).join( '' ) );
+			$box.data( 'sending', false );
 			Object.keys( report ).forEach( function ( key ) {
-				var $status = $box.find( '.forwp-social-status[data-platform="' + key + '"]' );
-				if ( report[ key ].job_id ) {
-					$status.attr( 'data-status', 'queued' ).text( 'queued' ).attr( 'title', '' );
-				} else if ( 'already_posted' !== report[ key ].skipped && 'published' !== $status.attr( 'data-status' ) ) {
-					// Next to the platform too, not only in the result lines.
-					$status.attr( 'data-status', 'skipped' ).text( i18n.skippedShort ).attr( 'title', reasons[ report[ key ].skipped ] || report[ key ].skipped );
+				var result = report[ key ];
+				var $row = $box.find( '.forwp-social-row[data-platform="' + key + '"]' );
+				var name = $row.find( 'label > span' ).last().text() || key;
+				if ( result.job_id ) {
+					$row.find( '.forwp-social-when' ).attr( 'data-job-id', result.job_id ).val( result.run_at_local || '' );
+					setStatus( $row, 'queued' );
+					$( '<div/>' ).text( name + ': ' + i18n.queued ).appendTo( $out );
+				} else {
+					$( '<div/>' ).text( name + ': ' + i18n.skipped + ', ' + ( reasons[ result.skipped ] || result.skipped ) ).appendTo( $out );
 				}
 			} );
 			syncButton( $box );
 			watchJobs( $box );
 		} ).catch( function ( err ) {
+			$box.data( 'sending', false );
 			$out.text( ( err && err.message ) || i18n.failed );
-			$button.prop( 'disabled', false ).text( $button.data( 'label' ) );
+			syncButton( $box );
 		} );
 	} );
 
-	// Button mirrors the jobs: busy while queued/processing, done after publish, retry after a failure.
+	// The button speaks only for the ticked platforms; queued and published ones do not lock it.
 	function syncButton( $box ) {
 		var $button = $box.find( '.forwp-social-publish' );
 		if ( ! $button.data( 'label' ) ) {
 			$button.data( 'label', $button.text() );
 		}
-		var states = $box.find( '.forwp-social-status[data-status]' ).map( function () {
-			return $( this ).attr( 'data-status' );
-		} ).get().filter( Boolean );
-		var force = $box.find( '.forwp-social-force' ).is( ':checked' );
-		var busy = states.indexOf( 'queued' ) !== -1 || states.indexOf( 'processing' ) !== -1;
-
-		$button.removeClass( 'is-done is-failed' );
-		if ( busy ) {
-			$button.prop( 'disabled', true ).text( i18n.queuedBtn );
-		} else if ( states.indexOf( 'failed' ) !== -1 ) {
-			$button.prop( 'disabled', false ).addClass( 'is-failed' ).text( i18n.retryBtn );
-		} else if ( allCheckedPublished( $box ) && ! force ) {
-			$button.prop( 'disabled', true ).addClass( 'is-done' ).text( i18n.doneBtn );
-		} else {
-			$button.prop( 'disabled', false ).text( $button.data( 'label' ) );
-		}
-		return busy;
+		var $rows = checkedRows( $box );
+		var dated = $rows.filter( function () {
+			return !! $( this ).find( '.forwp-social-when' ).val();
+		} ).length;
+		var blocked = !! $box.data( 'sending' ) || ( tiktokChecked( $box ) && !! tiktokProblem( $box ) );
+		$button.prop( 'disabled', blocked ).text( $rows.length && dated === $rows.length ? i18n.scheduleBtn : $button.data( 'label' ) );
 	}
 
-	function allCheckedPublished( $box ) {
-		var $checked = $box.find( 'input[name="forwp_social_platforms[]"]:checked' );
-		if ( ! $checked.length ) {
-			return false;
-		}
-		return $checked.toArray().every( function ( input ) {
-			return 'published' === $box.find( '.forwp-social-status[data-platform="' + input.value + '"]' ).attr( 'data-status' );
+	function hasActive( $box ) {
+		return $box.find( '.forwp-social-row' ).toArray().some( function ( row ) {
+			return isActive( rowStatus( $( row ) ) );
 		} );
 	}
 
@@ -437,18 +495,18 @@
 						return; // Newest first: keep the latest job per platform.
 					}
 					seen[ row.platform ] = true;
-					var $status = $box.find( '.forwp-social-status[data-platform="' + row.platform + '"]' );
-					if ( ! $status.length ) {
+					var $row = $box.find( '.forwp-social-row[data-platform="' + row.platform + '"]' );
+					// Only rows that were waiting: a finished row must not jump back to an older job.
+					if ( ! $row.length || ! isActive( rowStatus( $row ) ) || row.status === rowStatus( $row ) ) {
 						return;
 					}
-					$status.attr( 'data-status', row.status );
-					if ( 'published' === row.status && row.remote_url ) {
-						$status.empty().append( $( '<a target="_blank" rel="noopener"/>' ).attr( 'href', row.remote_url ).text( i18n.posted ) );
-					} else {
-						$status.text( row.status ).attr( 'title', row.message || '' );
+					if ( ! isActive( row.status ) ) {
+						$row.find( '.forwp-social-when' ).attr( 'data-job-id', '' ).val( '' );
 					}
+					setStatus( $row, row.status, row.remote_url, 'failed' === row.status ? row.message : '' );
 				} );
-				if ( syncButton( $box ) ) {
+				syncButton( $box );
+				if ( hasActive( $box ) ) {
 					setTimeout( tick, 15000 );
 				} else {
 					$box.data( 'watching', false );
@@ -460,7 +518,7 @@
 		setTimeout( tick, 15000 );
 	}
 
-	$( document ).on( 'change', '.forwp-social-force, input[name="forwp_social_platforms[]"]', function () {
+	$( document ).on( 'change', 'input[name="forwp_social_platforms[]"]', function () {
 		syncButton( $( this ).closest( '.forwp-social-box' ) );
 	} );
 
@@ -512,7 +570,8 @@
 
 	$( function () {
 		$( '.forwp-social-box' ).each( function () {
-			if ( syncButton( $( this ) ) ) {
+			syncButton( $( this ) );
+			if ( hasActive( $( this ) ) ) {
 				watchJobs( $( this ) );
 			}
 		} );

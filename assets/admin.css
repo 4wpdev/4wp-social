@@ -127,8 +127,11 @@
 .forwp-social-link code { font-size: 11px; margin-right: 6px; word-break: break-all; }
 .forwp-social-manual[hidden] { display: none; }
 .forwp-social-source label { display: inline-flex; align-items: center; gap: 6px; }
-.forwp-social-publish.is-done:disabled { background: #edfaef !important; border-color: #00a32a !important; color: #1e4620 !important; }
-.forwp-social-publish.is-failed { background: #d63638; border-color: #d63638; }
+.forwp-social-row [hidden] { display: none; }
+.forwp-social-platforms li > .forwp-social-when,
+.forwp-social-platforms li > .forwp-social-plan-when { box-sizing: border-box; flex: 1 0 100%; width: 100%; }
+.forwp-social-row > .forwp-social-again { flex: 0 0 auto; font-size: 12px; }
+.forwp-social-again[aria-pressed="true"] { font-weight: 600; }
 
 /* Cross-posting statuses: column, calendar, manual box. */
 .column-forwp_social { width: 12em; }

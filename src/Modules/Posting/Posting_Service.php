@@ -74,9 +74,11 @@ final class Posting_Service {
 	 * @param array<int, string>   $platforms Platform keys.
 	 * @param array<string, mixed> $options   Post_Reader::sanitize() input.
 	 * @param bool                 $force     Queue again even if already posted.
+	 * @param array<string, int>   $dates     Own start per platform (Unix).
+	 * @param array<int, string>   $again     Platforms to queue again even if already posted.
 	 * @return array<string, array{job_id: int, skipped: string}>
 	 */
-	public function enqueue_manual( int $post_id, array $platforms, array $options = array(), bool $force = false ): array {
+	public function enqueue_manual( int $post_id, array $platforms, array $options = array(), bool $force = false, array $dates = array(), array $again = array() ): array {
 		$tiktok  = TikTok_Adapter::sanitize_options( (array) ( $options['tiktok'] ?? array() ) );
 		$options = Post_Reader::sanitize( $options );
 		$done    = $this->published_map( $post_id );
@@ -91,14 +93,14 @@ final class Posting_Service {
 			} elseif ( Adapter_Registry::is_article( $platform ) ) {
 				// Articles come only from a package text file.
 				$reason = 'no_article';
-			} elseif ( ! $force && isset( $done[ $platform ] ) ) {
+			} elseif ( ! $force && ! in_array( $platform, $again, true ) && isset( $done[ $platform ] ) ) {
 				$reason = 'already_posted';
 			} elseif ( $this->has_active_job( $post_id, $platform ) ) {
 				$reason = 'in_queue';
 			}
 
 			$report[ $platform ] = array(
-				'job_id'  => '' === $reason ? $this->jobs->create( $post_id, $platform, self::not_before_publish( $post_id, time() ), Job_Repository::SOURCE_POST, self::with_tiktok( $options, $platform, $tiktok ) ) : 0,
+				'job_id'  => '' === $reason ? $this->jobs->create( $post_id, $platform, self::not_before_publish( $post_id, $dates[ $platform ] ?? time() ), Job_Repository::SOURCE_POST, self::with_date( self::with_tiktok( $options, $platform, $tiktok ), isset( $dates[ $platform ] ) ) ) : 0,
 				'skipped' => $reason,
 			);
 		}
@@ -115,9 +117,12 @@ final class Posting_Service {
 	 * @param array<int, string>|null $platforms Limit to these keys (null = all api platforms).
 	 * @param bool                    $force     Queue again even if already posted.
 	 * @param array<string, mixed>    $options   Overrides (privacy).
+	 * @param array<string, int>      $dates     Own start per platform (Unix); others start at once.
+	 * @param array<int, string>      $again     Platforms to queue again even if already posted.
+	 * @param bool                    $delayed   Wait for the meta.json / settings delay (automatic publishing only).
 	 * @return array<string, array{job_id: int, skipped: string}>|WP_Error
 	 */
-	public function enqueue_post( int $post_id, ?array $platforms = null, bool $force = false, array $options = array() ) {
+	public function enqueue_post( int $post_id, ?array $platforms = null, bool $force = false, array $options = array(), array $dates = array(), array $again = array(), bool $delayed = false ) {
 		$package = $this->reader->package( $post_id, true );
 		if ( is_wp_error( $package ) ) {
 			return $package;
@@ -136,13 +141,15 @@ final class Posting_Service {
 		}
 
 		$keys     = null === $platforms ? Package_Reader::api_platforms( $package ) : $platforms;
-		$run_at   = self::not_before_publish( $post_id, time() + ( $force ? 0 : Package_Reader::delay_seconds( $package ) ) );
+		$due      = time() + ( $delayed ? Package_Reader::delay_seconds( $package ) : 0 );
 		$done     = $this->published_map( $post_id );
 		$borrowed = Package_Reader::borrowed_item( Package_Importer::snapshot( $post_id ) );
 		$report   = array();
 
 		foreach ( $keys as $platform ) {
 			$entry  = $package['platforms'][ $platform ] ?? null;
+			$repeat = $force || in_array( $platform, $again, true );
+			$run_at = self::not_before_publish( $post_id, $dates[ $platform ] ?? $due );
 			$reason = '';
 
 			// mode "manual" goes through Manual_Flow; articles cannot borrow a video.
@@ -153,7 +160,7 @@ final class Posting_Service {
 				$reason = 'not_declared';
 			} elseif ( ! Adapter_Registry::get( $platform ) ) {
 				$reason = 'no_adapter';
-			} elseif ( ! $force && ( isset( $done[ $platform ] ) || 'posted' === ( is_array( $entry ) ? ( $entry['status'] ?? '' ) : '' ) ) ) {
+			} elseif ( ! $repeat && ( isset( $done[ $platform ] ) || 'posted' === ( is_array( $entry ) ? ( $entry['status'] ?? '' ) : '' ) ) ) {
 				$reason = 'already_posted';
 			} elseif ( $this->has_active_job( $post_id, $platform ) ) {
 				$reason = 'in_queue';
@@ -161,6 +168,7 @@ final class Posting_Service {
 
 			$job_options = array_intersect_key( Post_Reader::sanitize( $options ), array( 'privacy' => true ) );
 			$job_options = self::with_tiktok( $job_options, $platform, TikTok_Adapter::sanitize_options( (array) ( $options['tiktok'] ?? array() ) ) );
+			$job_options = self::with_date( $job_options, isset( $dates[ $platform ] ) );
 			$job_id      = '' === $reason ? $this->jobs->create( $post_id, $platform, $run_at, Job_Repository::SOURCE_PACKAGE, $job_options ) : 0;
 
 			$report[ $platform ] = array(
@@ -440,6 +448,17 @@ final class Posting_Service {
 		$latest = $this->jobs->latest( $post_id, $platform );
 
 		return $latest && in_array( $latest->status, array( Job_Repository::QUEUED, Job_Repository::PROCESSING ), true );
+	}
+
+	/**
+	 * Mark a job whose date the author chose.
+	 *
+	 * @param array<string, mixed> $options Job options.
+	 * @param bool                 $dated   Own date.
+	 * @return array<string, mixed>
+	 */
+	private static function with_date( array $options, bool $dated ): array {
+		return $dated ? array_merge( $options, array( Job_Repository::DATED => 1 ) ) : $options;
 	}
 
 	/**
