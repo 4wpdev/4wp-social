@@ -20,6 +20,10 @@ ADR: `docs/decisions/0006-analytics-daily-store.md`.
 | TikTok на панель: щоденний знімок загальних сум (`tiktok.com:raw`) → приріст за вчора; відео за період = різниця знімків (`Analytics_Cumulative_Interface`) | готово |
 | Facebook на панель: insights сторінки по днях з API (історія 365 днів, частинами по 90); Reels — щоденні знімки (`facebook.com:raw`), приріст рахунку не перезаписує історію (`history_days() > 1`) | готово |
 | Instagram на панель: охоплення (reach) по днях з API (лише воно має денну серію; частинами по 30 днів, історія 365); пости — щоденні знімки (`instagram.com:raw`) | готово |
+| GA4: перша вкладка, своя панель (картки перемикають графік, попередній період, сторінки з пошуком, канали) — проба лише на GA, інші мережі після рішення автора | готово |
+| Періоди кнопками, «Fetch data» у кожній панелі, Property ID у Settings → Accounts | готово |
+| Виправлено `cumulative_items()`: пост без знімка на початок періоду рахувався від нуля (Facebook 7 днів 646 замість 6) | готово |
+| YouTube: своя панель у стилі GA (спільні `analytics-cards.php`, `analytics-bars.php`, `Analytics_Details_Interface`); нові метрики `engagedViews`, `averageViewPercentage`, історія довантажується один раз | готово |
 
 ## Файли
 | Файл | Що |

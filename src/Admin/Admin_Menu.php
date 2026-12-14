@@ -8,6 +8,7 @@
 namespace ForWP\Social\Admin;
 
 use ForWP\Social\Auth\Credentials_Store;
+use ForWP\Social\Auth\Google_OAuth_Provider;
 use ForWP\Social\Auth\OAuth_Controller;
 use ForWP\Social\Core\Module_Registry;
 use ForWP\Social\Core\Settings;
@@ -250,12 +251,7 @@ final class Admin_Menu {
 		update_option( Google_Analytics_Source::PROPERTY_OPTION, $id, false );
 
 		wp_safe_redirect(
-			self::analytics_url(
-				array(
-					'source'              => 'analytics.google.com',
-					'forwp_social_notice' => 'saved',
-				)
-			)
+			self::tab_url( 'accounts', array( 'forwp_social_notice' => 'saved' ) ) . '#forwp-social-' . sanitize_html_class( str_replace( '.', '-', Google_OAuth_Provider::SLUG ) )
 		);
 		exit;
 	}
@@ -289,6 +285,10 @@ final class Admin_Menu {
 						'error'   => __( 'Request failed.', '4wp-social' ),
 						'top'     => __( 'Top 5', '4wp-social' ),
 						'empty'   => __( 'No views this day.', '4wp-social' ),
+						'fetch'   => __( 'Fetching…', '4wp-social' ),
+						'more'    => __( 'Show 10 more', '4wp-social' ),
+						'views'   => __( 'Views', '4wp-social' ),
+						'time'    => __( 'Avg time', '4wp-social' ),
 					),
 				)
 			);

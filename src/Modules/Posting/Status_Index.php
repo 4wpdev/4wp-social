@@ -146,7 +146,7 @@ final class Status_Index {
 	 * @param array<string, array<string, string>> $current  Current index.
 	 * @param array<string, mixed>                 $package  meta.json data.
 	 * @param array<string, array<string, mixed>>  $registry Platform_Registry rows by key.
-	 * @param array<string, int|bool>              $context  live_at (0 = not scheduled), now, api_delay, manual_delay, auto_publish.
+	 * @param array<string, int|bool>              $context  live_at (0 = not scheduled), now, api_delay, auto_publish.
 	 * @return array<string, array<string, string>>
 	 */
 	public static function merge_package( array $current, array $package, array $registry, array $context ): array {
@@ -221,12 +221,12 @@ final class Status_Index {
 	private static function plan( array $entry, ?array $platform, array $context, array $known ): array {
 		$mode    = self::mode( $entry, $platform );
 		$live_at = (int) ( $context['live_at'] ?? 0 );
-		$delay   = (int) ( self::MODE_MANUAL === $mode ? ( $context['manual_delay'] ?? 0 ) : ( $context['api_delay'] ?? 0 ) );
+		$manual  = self::MODE_MANUAL === $mode;
 		$fixed   = '1' === (string) ( $known['run_at_fixed'] ?? '' ) && '' !== (string) ( $known['run_at'] ?? '' );
-		// A date set by hand in the editor wins over post date + delay.
-		$due     = $fixed ? (int) strtotime( (string) $known['run_at'] ) : ( $live_at > 0 ? $live_at + $delay : 0 );
-		$auto    = $fixed || self::MODE_MANUAL === $mode || ! empty( $context['auto_publish'] );
-		$pending = self::MODE_MANUAL === $mode && $due > 0 && $due <= (int) ( $context['now'] ?? time() );
+		// A manual platform has only the date set by hand (ADR 0018); the API queue goes after the post date + delay.
+		$due     = $fixed ? (int) strtotime( (string) $known['run_at'] ) : ( ! $manual && $live_at > 0 ? $live_at + (int) ( $context['api_delay'] ?? 0 ) : 0 );
+		$auto    = $fixed || ! empty( $context['auto_publish'] );
+		$pending = $manual && $due > 0 && $due <= (int) ( $context['now'] ?? time() );
 
 		return array_merge(
 			self::merge_entry(
@@ -285,7 +285,6 @@ final class Status_Index {
 			'live_at'      => in_array( $status, array( 'publish', 'future' ), true ) ? (int) get_post_time( 'U', true, $post_id ) : 0,
 			'now'          => time(),
 			'api_delay'    => Package_Reader::delay_seconds( $package ),
-			'manual_delay' => Package_Reader::delay_seconds( $package, (int) Settings::get( 'manual_delay_minutes', 1440 ) * MINUTE_IN_SECONDS ),
 			'auto_publish' => (bool) Settings::get( 'auto_publish', false ),
 		);
 	}

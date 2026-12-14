@@ -1,6 +1,6 @@
 <?php
 /**
- * Analytics: platform tabs, shared header (period + "Fetch now"), one card per source, last raw snapshot as JSON.
+ * Analytics: platform tabs, shared header (period + "Fetch data"), one card per source, last raw snapshot as JSON.
  *
  * @package ForWP\Social
  *
@@ -16,6 +16,7 @@ use ForWP\Social\Contracts\Analytics_Import_Interface;
 use ForWP\Social\Modules\Analytics\Analytics;
 use ForWP\Social\Modules\Analytics\Metrics_Store;
 use ForWP\Social\Modules\Analytics\Sources\Google_Analytics_Source;
+use ForWP\Social\Modules\Analytics\Sources\YouTube_Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +35,7 @@ $forwp_social_labels  = array(
 		<span class="forwp-social-admin-heading__icon" aria-hidden="true"><span class="dashicons dashicons-chart-bar"></span></span>
 		<span class="forwp-social-admin-heading__text"><span><?php esc_html_e( 'Analytics', '4wp-social' ); ?></span></span>
 	</h1>
-	<p class="forwp-social-admin-lead"><?php esc_html_e( 'Data from each platform: collected once a day, or by hand with "Fetch now".', '4wp-social' ); ?></p>
+	<p class="forwp-social-admin-lead"><?php esc_html_e( 'Data from each platform: collected once a day, or by hand with "Fetch data".', '4wp-social' ); ?></p>
 	<?php
 	$forwp_social_next  = wp_next_scheduled( Analytics::CRON_HOOK );
 	$forwp_social_last  = get_option( Analytics::LAST_DAILY, array() );
@@ -90,13 +91,12 @@ $forwp_social_labels  = array(
 	// phpcs:enable
 	$forwp_social_cur_src    = $sources[ $forwp_social_current ];
 	$forwp_social_presets    = array(
-		'7d'         => __( 'Last 7 days', '4wp-social' ),
-		'28d'        => __( 'Last 28 days', '4wp-social' ),
-		'90d'        => __( 'Last 90 days', '4wp-social' ),
-		'365d'       => __( 'Last 365 days', '4wp-social' ),
+		'7d'         => __( '7 days', '4wp-social' ),
+		'28d'        => __( '28 days', '4wp-social' ),
+		'90d'        => __( '3 months', '4wp-social' ),
+		'365d'       => __( '12 months', '4wp-social' ),
 		'month'      => __( 'This month', '4wp-social' ),
 		'prev_month' => __( 'Last month', '4wp-social' ),
-		'custom'     => __( 'Custom…', '4wp-social' ),
 	);
 	$forwp_social_range_args = array( 'range' => $forwp_social_range['preset'] );
 	if ( 'custom' === $forwp_social_range['preset'] ) {
@@ -112,32 +112,33 @@ $forwp_social_labels  = array(
 		</nav>
 		<div class="forwp-social-an-head__tools">
 			<?php if ( $forwp_social_cur_src instanceof Analytics_Daily_Interface ) : ?>
-				<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="forwp-social-an-range">
-					<input type="hidden" name="page" value="<?php echo esc_attr( Admin_Menu::ANALYTICS_SLUG ); ?>" />
-					<input type="hidden" name="source" value="<?php echo esc_attr( $forwp_social_current ); ?>" />
-					<label class="screen-reader-text" for="forwp-social-range"><?php esc_html_e( 'Period', '4wp-social' ); ?></label>
-					<select name="range" id="forwp-social-range">
-						<?php foreach ( $forwp_social_presets as $forwp_social_key => $forwp_social_label ) : ?>
-							<option value="<?php echo esc_attr( $forwp_social_key ); ?>" <?php selected( $forwp_social_range['preset'], $forwp_social_key ); ?>><?php echo esc_html( $forwp_social_label ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<span class="forwp-social-an-range__custom"<?php echo 'custom' === $forwp_social_range['preset'] ? '' : ' hidden'; ?>>
-						<input type="date" name="from" value="<?php echo esc_attr( $forwp_social_range['start'] ); ?>" aria-label="<?php esc_attr_e( 'From', '4wp-social' ); ?>" />
-						<input type="date" name="to" value="<?php echo esc_attr( $forwp_social_range['end'] ); ?>" aria-label="<?php esc_attr_e( 'To', '4wp-social' ); ?>" />
-						<button type="submit" class="button"><?php esc_html_e( 'Apply', '4wp-social' ); ?></button>
-					</span>
-				</form>
-			<?php endif; ?>
-			<?php if ( Analytics::READY === $forwp_social_cur_src->status() ) : ?>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="<?php echo esc_attr( $forwp_social_action ); ?>" />
-					<input type="hidden" name="source" value="<?php echo esc_attr( $forwp_social_current ); ?>" />
-					<?php foreach ( $forwp_social_range_args as $forwp_social_key => $forwp_social_value ) : ?>
-						<input type="hidden" name="<?php echo esc_attr( $forwp_social_key ); ?>" value="<?php echo esc_attr( $forwp_social_value ); ?>" />
+				<nav class="forwp-social-an-range" aria-label="<?php esc_attr_e( 'Period', '4wp-social' ); ?>">
+					<?php foreach ( $forwp_social_presets as $forwp_social_key => $forwp_social_label ) : ?>
+						<a href="
+						<?php
+						echo esc_url(
+							Admin_Menu::analytics_url(
+								array(
+									'source' => $forwp_social_current,
+									'range'  => $forwp_social_key,
+								)
+							)
+						);
+						?>
+									"<?php echo $forwp_social_range['preset'] === $forwp_social_key ? ' class="is-current" aria-current="true"' : ''; ?>><?php echo esc_html( $forwp_social_label ); ?></a>
 					<?php endforeach; ?>
-					<?php wp_nonce_field( $forwp_social_action . '_' . $forwp_social_current ); ?>
-					<button type="submit" class="button button-primary"><?php esc_html_e( 'Fetch now', '4wp-social' ); ?></button>
-				</form>
+					<details<?php echo 'custom' === $forwp_social_range['preset'] ? ' class="is-current"' : ''; ?>>
+						<summary><?php echo esc_html( 'custom' === $forwp_social_range['preset'] ? $forwp_social_range['start'] . ' → ' . $forwp_social_range['end'] : __( 'Custom', '4wp-social' ) ); ?></summary>
+						<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
+							<input type="hidden" name="page" value="<?php echo esc_attr( Admin_Menu::ANALYTICS_SLUG ); ?>" />
+							<input type="hidden" name="source" value="<?php echo esc_attr( $forwp_social_current ); ?>" />
+							<input type="hidden" name="range" value="custom" />
+							<input type="date" name="from" required value="<?php echo esc_attr( $forwp_social_range['start'] ); ?>" aria-label="<?php esc_attr_e( 'From', '4wp-social' ); ?>" />
+							<input type="date" name="to" required value="<?php echo esc_attr( $forwp_social_range['end'] ); ?>" aria-label="<?php esc_attr_e( 'To', '4wp-social' ); ?>" />
+							<button type="submit" class="button"><?php esc_html_e( 'Apply', '4wp-social' ); ?></button>
+						</form>
+					</details>
+				</nav>
 			<?php endif; ?>
 		</div>
 	</div>
@@ -149,25 +150,37 @@ $forwp_social_labels  = array(
 			$forwp_social_snap   = $snapshots[ $forwp_social_slug ] ?? null;
 			?>
 			<section class="forwp-social-dash__box" id="<?php echo esc_attr( 'forwp-social-source-' . sanitize_html_class( str_replace( '.', '-', $forwp_social_slug ) ) ); ?>">
-				<h2>
-					<?php echo esc_html( $forwp_social_source->label() ); ?>
-					<span class="forwp-social-badge<?php echo Analytics::READY === $forwp_social_status ? ' forwp-social-badge--on' : ''; ?>"><?php echo esc_html( $forwp_social_labels[ $forwp_social_status ] ?? $forwp_social_status ); ?></span>
-				</h2>
-				<p class="description"><?php echo esc_html( $forwp_social_source->note() ); ?></p>
+				<header class="forwp-social-an-bar">
+					<h2>
+						<?php echo esc_html( $forwp_social_source->label() ); ?>
+						<span class="forwp-social-badge<?php echo Analytics::READY === $forwp_social_status ? ' forwp-social-badge--on' : ''; ?>"><?php echo esc_html( $forwp_social_labels[ $forwp_social_status ] ?? $forwp_social_status ); ?></span>
+					</h2>
+					<?php if ( $forwp_social_snap ) : ?>
+						<span class="forwp-social-an-bar__time">
+							<?php
+							/* translators: %s: date and time of the fetch. */
+							echo esc_html( sprintf( __( 'Updated %s', '4wp-social' ), wp_date( $forwp_social_dtfmt, (int) $forwp_social_snap['fetched_at'] ) ) );
+							?>
+						</span>
+					<?php endif; ?>
+					<?php if ( Analytics::READY === $forwp_social_status ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="forwp-social-an-fetch">
+							<input type="hidden" name="action" value="<?php echo esc_attr( $forwp_social_action ); ?>" />
+							<input type="hidden" name="source" value="<?php echo esc_attr( $forwp_social_slug ); ?>" />
+							<?php foreach ( $forwp_social_range_args as $forwp_social_key => $forwp_social_value ) : ?>
+								<input type="hidden" name="<?php echo esc_attr( $forwp_social_key ); ?>" value="<?php echo esc_attr( $forwp_social_value ); ?>" />
+							<?php endforeach; ?>
+							<?php wp_nonce_field( $forwp_social_action . '_' . $forwp_social_slug ); ?>
+							<button type="submit" class="button button-primary"><?php esc_html_e( 'Fetch data', '4wp-social' ); ?></button>
+						</form>
+					<?php endif; ?>
+				</header>
+				<?php if ( Analytics::READY !== $forwp_social_status ) : ?>
+					<p class="description"><?php echo esc_html( $forwp_social_source->note() ); ?></p>
+				<?php endif; ?>
 
 				<?php if ( Analytics::NOT_CONNECTED === $forwp_social_status ) : ?>
 					<p><a href="<?php echo esc_url( Admin_Menu::tab_url( 'accounts' ) ); ?>"><?php esc_html_e( 'Connect the account', '4wp-social' ); ?></a></p>
-				<?php endif; ?>
-
-				<?php if ( $forwp_social_source instanceof Google_Analytics_Source ) : ?>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="forwp-social-an-ga4">
-						<input type="hidden" name="action" value="<?php echo esc_attr( Admin_Menu::actions()['save_ga4'] ); ?>" />
-						<?php wp_nonce_field( Admin_Menu::actions()['save_ga4'] ); ?>
-						<label for="forwp-social-ga4"><?php esc_html_e( 'GA4 Property ID', '4wp-social' ); ?></label>
-						<input type="text" id="forwp-social-ga4" name="property" inputmode="numeric" pattern="[0-9]*" class="regular-text" value="<?php echo esc_attr( Google_Analytics_Source::property() ); ?>" placeholder="123456789" />
-						<button type="submit" class="button"><?php esc_html_e( 'Save', '4wp-social' ); ?></button>
-						<span class="description"><?php esc_html_e( 'Google Analytics → Admin → Property details → Property ID.', '4wp-social' ); ?></span>
-					</form>
 				<?php endif; ?>
 
 				<?php if ( $forwp_social_source instanceof Analytics_Import_Interface ) : ?>
@@ -183,11 +196,12 @@ $forwp_social_labels  = array(
 				<?php
 				$forwp_social_lead = null; // Account tiles a partial hands to the shared panel.
 				$forwp_social_tail = ''; // Partial HTML shown under the panel.
-				if ( $forwp_social_snap && isset( $forwp_social_partials[ $forwp_social_slug ] ) ) {
-					$forwp_social_data = (array) $forwp_social_snap['data'];
+				$forwp_social_own  = $forwp_social_source instanceof Google_Analytics_Source || $forwp_social_source instanceof YouTube_Source; // Have their own panels.
+				if ( ( $forwp_social_snap || $forwp_social_own ) && isset( $forwp_social_partials[ $forwp_social_slug ] ) ) {
+					$forwp_social_data = (array) ( $forwp_social_snap['data'] ?? array() );
 					include FORWP_SOCIAL_PATH . 'views/partials/' . $forwp_social_partials[ $forwp_social_slug ];
 				}
-				if ( $forwp_social_source instanceof Analytics_Daily_Interface && in_array( $forwp_social_status, array( Analytics::READY, Analytics::MANUAL ), true ) ) {
+				if ( ! $forwp_social_own && $forwp_social_source instanceof Analytics_Daily_Interface && in_array( $forwp_social_status, array( Analytics::READY, Analytics::MANUAL ), true ) ) {
 					include FORWP_SOCIAL_PATH . 'views/partials/analytics-panel.php';
 				}
 				echo $forwp_social_tail; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the partial.
@@ -196,10 +210,7 @@ $forwp_social_labels  = array(
 				<?php if ( $forwp_social_snap ) : ?>
 					<details class="forwp-social-json">
 						<summary>
-							<?php
-							/* translators: %s: date and time of the fetch. */
-							echo esc_html( sprintf( __( 'Data from %s', '4wp-social' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $forwp_social_snap['fetched_at'] ) ) );
-							?>
+							<?php esc_html_e( 'Raw data', '4wp-social' ); ?>
 						</summary>
 						<pre><?php echo esc_html( (string) wp_json_encode( $forwp_social_snap['data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ); ?></pre>
 					</details>

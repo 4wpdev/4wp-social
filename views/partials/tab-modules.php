@@ -77,9 +77,9 @@ $forwp_social_actions = Admin_Menu::actions();
 		</div>
 
 		<div class="forwp-social-field">
-			<label class="forwp-social-field__label" for="forwp-social-manual-delay"><?php esc_html_e( 'Manual platforms: delay after the post goes live (minutes)', '4wp-social' ); ?></label>
+			<label class="forwp-social-field__label" for="forwp-social-manual-delay"><?php esc_html_e( 'Telegram reminder for manual platforms: delay after the post goes live (minutes)', '4wp-social' ); ?></label>
 			<input type="number" min="0" max="10080" id="forwp-social-manual-delay" name="forwp_social_settings[manual_delay_minutes]" value="<?php echo esc_attr( (string) $settings['manual_delay_minutes'] ); ?>" />
-			<p class="forwp-social-field__help"><?php esc_html_e( 'After this time the platform shows as waiting for manual posting. meta.json "republish" overrides it per package.', '4wp-social' ); ?></p>
+			<p class="forwp-social-field__help"><?php esc_html_e( 'It sets only the reminder. A platform waits for manual posting from the date you set in the editor. meta.json "republish" overrides the delay per package.', '4wp-social' ); ?></p>
 		</div>
 
 		<label class="forwp-social-toggle-row">

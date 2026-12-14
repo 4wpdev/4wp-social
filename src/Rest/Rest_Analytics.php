@@ -8,6 +8,7 @@
 namespace ForWP\Social\Rest;
 
 use ForWP\Social\Contracts\Analytics_Daily_Interface;
+use ForWP\Social\Contracts\Analytics_Details_Interface;
 use ForWP\Social\Modules\Analytics\Analytics;
 use ForWP\Social\Modules\Analytics\Metrics_Store;
 use WP_REST_Request;
@@ -16,7 +17,7 @@ use WP_REST_Response;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * GET /analytics, POST /analytics/refresh, GET /analytics/items.
+ * GET /analytics, POST /analytics/refresh, GET /analytics/items, GET /analytics/details.
  */
 final class Rest_Analytics {
 
@@ -75,6 +76,33 @@ final class Rest_Analytics {
 					'limit'  => array(
 						'type'    => 'integer',
 						'default' => 5,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			Rest_Oauth::NAMESPACE_V1,
+			'/analytics/details',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( self::class, 'details' ),
+				'permission_callback' => $can,
+				'args'                => array(
+					'source' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'item'   => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'start'  => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'end'    => array(
+						'type'     => 'string',
+						'required' => true,
 					),
 				),
 			)
@@ -143,6 +171,34 @@ final class Rest_Analytics {
 				'data'   => $result,
 			)
 		);
+	}
+
+	/**
+	 * Where the views of one item came from (a page in Google Analytics, a YouTube video).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|\WP_Error
+	 */
+	public static function details( WP_REST_Request $request ) {
+		$start  = (string) $request->get_param( 'start' );
+		$end    = (string) $request->get_param( 'end' );
+		$source = Analytics::source( sanitize_text_field( (string) $request->get_param( 'source' ) ) );
+
+		if ( ! $source instanceof Analytics_Details_Interface || Analytics::READY !== $source->status() ) {
+			return new \WP_Error( 'forwp_social_analytics_source', __( 'This source is not connected.', '4wp-social' ), array( 'status' => 400 ) );
+		}
+		if ( ! Metrics_Store::is_day( $start ) || ! Metrics_Store::is_day( $end ) ) {
+			return new \WP_Error( 'forwp_social_analytics_range', __( 'Dates must be Y-m-d.', '4wp-social' ), array( 'status' => 400 ) );
+		}
+
+		$parts = $source->details( (string) $request->get_param( 'item' ), $start, $end );
+		if ( is_wp_error( $parts ) ) {
+			$parts->add_data( array( 'status' => 502 ) );
+
+			return $parts;
+		}
+
+		return new WP_REST_Response( $parts );
 	}
 
 	/**

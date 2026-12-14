@@ -43,7 +43,6 @@ class CrosspostTest extends TestCase {
 				'live_at'      => self::NOW - 7200,
 				'now'          => self::NOW,
 				'api_delay'    => 0,
-				'manual_delay' => 3600,
 				'auto_publish' => false,
 			),
 			$over
@@ -60,14 +59,23 @@ class CrosspostTest extends TestCase {
 		return Status_Index::merge_package( $current, array( 'platforms' => $platforms ), Platform_Registry::all( false ), $this->context( $context ) );
 	}
 
-	public function test_manual_platform_waits_only_after_the_delay(): void {
-		$index = $this->merge( array( 'x.com' => array( 'status' => 'open' ) ) );
+	public function test_manual_platform_waits_only_from_a_date_set_by_hand(): void {
+		$fixed = static fn( int $at ): array => array( 'x.com' => array( 'status' => 'planned', 'run_at' => gmdate( 'c', $at ), 'run_at_fixed' => '1' ) );
+
+		$index = $this->merge( array( 'x.com' => array( 'status' => 'open' ) ), $fixed( self::NOW - 60 ) );
 		$this->assertSame( 'manual_pending', $index['x.com']['status'] );
 		$this->assertSame( 'manual', $index['x.com']['mode'] );
 
-		$index = $this->merge( array( 'x.com' => array() ), array(), array( 'manual_delay' => 86400 ) );
+		$index = $this->merge( array( 'x.com' => array() ), $fixed( self::NOW + 60 ) );
 		$this->assertSame( 'planned', $index['x.com']['status'] );
-		$this->assertSame( gmdate( 'c', self::NOW - 7200 + 86400 ), $index['x.com']['run_at'] );
+		$this->assertSame( gmdate( 'c', self::NOW + 60 ), $index['x.com']['run_at'] );
+	}
+
+	public function test_automatic_manual_date_is_dropped(): void {
+		$old   = array( 'x.com' => array( 'status' => 'manual_pending', 'run_at' => gmdate( 'c', self::NOW - 60 ), 'run_at_fixed' => '' ) );
+		$index = $this->merge( array( 'x.com' => array() ), $old );
+		$this->assertSame( 'planned', $index['x.com']['status'] );
+		$this->assertSame( '', $index['x.com']['run_at'] );
 	}
 
 	public function test_draft_has_no_date(): void {

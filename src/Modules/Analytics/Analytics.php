@@ -106,11 +106,11 @@ final class Analytics {
 	 */
 	public static function sources(): array {
 		$sources = array(
+			new Google_Analytics_Source(),
 			new YouTube_Source(),
 			new TikTok_Source(),
 			new Facebook_Source(),
 			new Instagram_Source(),
-			new Google_Analytics_Source(),
 			new LinkedIn_Source(),
 		);
 

@@ -11,8 +11,10 @@
 use ForWP\Social\Admin\Admin_Menu;
 use ForWP\Social\Admin\Redirect_Check;
 use ForWP\Social\Auth\Credentials_Store;
+use ForWP\Social\Auth\Google_OAuth_Provider;
 use ForWP\Social\Auth\OAuth_Controller;
 use ForWP\Social\Auth\TikTok_OAuth_Provider;
+use ForWP\Social\Modules\Analytics\Sources\Google_Analytics_Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -251,6 +253,17 @@ $forwp_social_icons   = array(
 					<p class="forwp-social-field__help"><?php esc_html_e( '"redirect_uri_mismatch" or a similar error means the Redirect URI in the console differs from the one in step 1 — even a trailing slash or http/https matters.', '4wp-social' ); ?></p>
 				<?php else : ?>
 					<p class="forwp-social-muted"><?php esc_html_e( 'Available after you save the keys in step 2.', '4wp-social' ); ?></p>
+				<?php endif; ?>
+
+				<?php if ( Google_OAuth_Provider::SLUG === $forwp_social_key ) : ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="forwp-social-field">
+						<input type="hidden" name="action" value="<?php echo esc_attr( $forwp_social_actions['save_ga4'] ); ?>" />
+						<?php wp_nonce_field( $forwp_social_actions['save_ga4'] ); ?>
+						<label class="forwp-social-field__label" for="forwp-social-ga4"><?php esc_html_e( 'GA4 Property ID (for Analytics)', '4wp-social' ); ?></label>
+						<input type="text" id="forwp-social-ga4" name="property" inputmode="numeric" pattern="[0-9]*" value="<?php echo esc_attr( Google_Analytics_Source::property() ); ?>" placeholder="123456789" />
+						<button type="submit" class="button"><?php esc_html_e( 'Save', '4wp-social' ); ?></button>
+						<p class="forwp-social-field__help"><?php esc_html_e( 'Google Analytics → Admin → Property details → Property ID.', '4wp-social' ); ?></p>
+					</form>
 				<?php endif; ?>
 			</div>
 		</div>

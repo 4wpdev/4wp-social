@@ -1,6 +1,6 @@
 <?php
 /**
- * Manual platforms: after the delay they wait for a person, with a Telegram reminder.
+ * Manual platforms: they wait for a person from the date set by hand; after the delay a Telegram reminder is sent.
  *
  * @package ForWP\Social
  */
@@ -22,12 +22,18 @@ final class Manual_Flow {
 	public const HOOK = 'forwp_social_manual_due';
 
 	/**
+	 * A date set by hand has come: the platform starts waiting for a person.
+	 */
+	public const PLAN_HOOK = 'forwp_social_plan_due';
+
+	/**
 	 * @return void
 	 */
 	public static function boot(): void {
 		// After 4WP Drive (10) has written original.url and Drive_Bridge (20) has queued the API platforms.
 		add_action( 'transition_post_status', array( self::class, 'on_status' ), 30, 3 );
 		add_action( self::HOOK, array( self::class, 'due' ) );
+		add_action( self::PLAN_HOOK, array( Status_Index::class, 'sync_package' ) );
 	}
 
 	/**

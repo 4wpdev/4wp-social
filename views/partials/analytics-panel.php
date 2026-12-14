@@ -71,8 +71,17 @@ foreach ( $forwp_social_p_metrics as $forwp_social_key => $forwp_social_def ) {
 		<div class="forwp-social-an__group forwp-social-an__group--wide">
 			<h3 class="forwp-social-an__title"><?php echo esc_html( $forwp_social_period_title ); ?></h3>
 			<?php if ( ! $forwp_social_p_rows ) : ?>
-				<p class="forwp-social-muted"><?php esc_html_e( 'No daily data for this period yet. Click "Fetch now" to load it.', '4wp-social' ); ?></p>
+				<p class="forwp-social-muted"><?php esc_html_e( 'No daily data stored for this period. Load it with "Fetch data" or "Import file".', '4wp-social' ); ?></p>
 			<?php else : ?>
+				<?php $forwp_social_p_all = count( Metrics_Store::days( $forwp_social_range['start'], $forwp_social_range['end'] ) ); ?>
+				<?php if ( count( $forwp_social_p_rows ) < $forwp_social_p_all ) : ?>
+					<p class="forwp-social-muted">
+						<?php
+						/* translators: 1: days with data, 2: days in the period, 3: first day with data, 4: last day with data. */
+						echo esc_html( sprintf( __( 'Data for %1$d of %2$d days: %3$s → %4$s.', '4wp-social' ), count( $forwp_social_p_rows ), $forwp_social_p_all, (string) array_key_first( $forwp_social_p_rows ), (string) array_key_last( $forwp_social_p_rows ) ) );
+						?>
+					</p>
+				<?php endif; ?>
 				<div class="forwp-social-an__tiles">
 					<?php foreach ( $forwp_social_p_metrics as $forwp_social_key => $forwp_social_def ) : ?>
 						<?php $forwp_social_delta = Metrics_Store::delta( $forwp_social_p_tot[ $forwp_social_key ], $forwp_social_p_tot_old[ $forwp_social_key ] ); ?>

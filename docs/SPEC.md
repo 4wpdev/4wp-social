@@ -37,8 +37,8 @@ Post meta `_forwp_social_status`:
 - Фільтр `forwp_social_calendar_events` — для Planner.
 
 ## 6. Manual-потік
-1. Після публікації оригіналу + затримка (`republish.delay_*` з meta.json або `manual_delay_minutes`) → `manual_pending`.
-2. Нагадування в Telegram (`manual_notify`, вимкнено, поки нагадування шле SEO Helper).
+1. Дата, поставлена вручну в редакторі, настала → `manual_pending`. Без дати — `planned` (ADR 0018).
+2. Нагадування в Telegram після публікації + затримка `manual_delay_minutes` (`manual_notify`, вимкнено, поки нагадування шле SEO Helper).
 3. Розширення бере payload, публікує, повертає URL → `published`.
 
 ## 7. REST (`forwp-social/v1`)

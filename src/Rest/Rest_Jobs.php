@@ -8,6 +8,7 @@
 namespace ForWP\Social\Rest;
 
 use ForWP\Social\Modules\Posting\Job_Repository;
+use ForWP\Social\Modules\Posting\Manual_Flow;
 use ForWP\Social\Modules\Posting\Posting_Service;
 use ForWP\Social\Modules\Posting\Platform_Registry;
 use ForWP\Social\Modules\Posting\Status_Index;
@@ -245,8 +246,9 @@ final class Rest_Jobs {
 				'run_at_fixed' => $time ? '1' : '',
 			)
 		);
-		if ( ! $time ) {
-			Status_Index::sync_package( $post_id );
+		Status_Index::sync_package( $post_id );
+		if ( $time > time() ) {
+			wp_schedule_single_event( $time, Manual_Flow::PLAN_HOOK, array( $post_id, $platform, $time ) );
 		}
 
 		return new WP_REST_Response( Status_Index::get( $post_id )[ $platform ] ?? array() );

@@ -44,7 +44,7 @@ defined( 'ABSPATH' ) || exit;
 				</span>
 				<?php if ( ! $forwp_social_done ) : ?>
 					<?php $forwp_social_run = (string) ( $forwp_social_entry['run_at'] ?? '' ); ?>
-					<input type="datetime-local" class="forwp-social-plan-when" value="<?php echo esc_attr( '' !== $forwp_social_run ? wp_date( 'Y-m-d\TH:i', (int) strtotime( $forwp_social_run ) ) : '' ); ?>" title="<?php esc_attr_e( 'Planned date on this platform (empty: post date + delay)', '4wp-social' ); ?>" aria-label="<?php esc_attr_e( 'Planned date on this platform', '4wp-social' ); ?>" />
+					<input type="datetime-local" class="forwp-social-plan-when" value="<?php echo esc_attr( '' !== $forwp_social_run ? wp_date( 'Y-m-d\TH:i', (int) strtotime( $forwp_social_run ) ) : '' ); ?>" title="<?php esc_attr_e( 'Planned date on this platform (empty: no date)', '4wp-social' ); ?>" aria-label="<?php esc_attr_e( 'Planned date on this platform', '4wp-social' ); ?>" />
 					<details class="forwp-social-mark-form">
 						<?php /* translators: %s: platform name. */ ?>
 						<summary><?php echo esc_html( sprintf( __( 'Already on %s?', '4wp-social' ), (string) $forwp_social_platform['label'] ) ); ?></summary>

@@ -42,6 +42,11 @@ final class Metrics_Store {
 	public const ITEMS_VERSION = 'forwp_social_items_version';
 
 	/**
+	 * Option: platform => hash of the metric list its history was loaded with.
+	 */
+	public const SCHEMAS = 'forwp_social_metrics_schemas';
+
+	/**
 	 * Full table name.
 	 */
 	public static function table(): string {
@@ -160,7 +165,12 @@ final class Metrics_Store {
 			}
 		}
 
-		list( $start, $end ) = self::collect_range( self::latest_day( $slug ), $source->history_days(), $now );
+		// A changed metric list reloads the history once, so old days get the new metrics too.
+		$schemas = (array) get_option( self::SCHEMAS, array() );
+		$schema  = md5( implode( ',', array_keys( $source->metrics() ) ) );
+		$latest  = ( $schemas[ $slug ] ?? '' ) === $schema ? self::latest_day( $slug ) : null;
+
+		list( $start, $end ) = self::collect_range( $latest, $source->history_days(), $now );
 
 		$days = $source->daily( $start, $end );
 		if ( is_wp_error( $days ) ) {
@@ -168,6 +178,7 @@ final class Metrics_Store {
 		}
 
 		self::upsert( $slug, $days );
+		update_option( self::SCHEMAS, array( $slug => $schema ) + $schemas, false );
 		update_option( self::ITEMS_VERSION, (string) $now, false );
 
 		return count( $days );
@@ -289,14 +300,13 @@ final class Metrics_Store {
 			$top[ $id ] = $counters;
 		}
 
-		$meta    = get_option( self::meta_key( $slug ), array() );
-		$meta    = is_array( $meta ) ? $meta : array();
-		$history = (bool) $base; // Snapshots reach back to the period start.
-		$out     = array();
+		$meta = get_option( self::meta_key( $slug ), array() );
+		$meta = is_array( $meta ) ? $meta : array();
+		$out  = array();
 		foreach ( $top as $id => $counters ) {
 			$info = is_array( $meta[ $id ] ?? null ) ? $meta[ $id ] : array();
-			if ( ! isset( $base[ $id ] ) && ! $history ) {
-				// History starts inside the period: count from the first snapshot, unless the item was published in the period.
+			if ( ! isset( $base[ $id ] ) ) {
+				// No snapshot of the item at the period start: count from its first one, unless it was published in the period.
 				$published   = ! empty( $info['published_at'] ) ? gmdate( 'Y-m-d', (int) strtotime( (string) $info['published_at'] ) ) : '';
 				$base[ $id ] = '' !== $published && $published >= $start ? array() : $first[ $id ];
 			}
@@ -386,7 +396,7 @@ final class Metrics_Store {
 	 * @return array<int, array<string, mixed>>|WP_Error
 	 */
 	public static function items( string $slug, Analytics_Daily_Interface $source, string $start, string $end, int $limit ) {
-		$key    = 'forwp_social_items_' . md5( implode( '|', array( $slug, $start, $end, $limit, (string) get_option( self::ITEMS_VERSION, '' ) ) ) );
+		$key    = 'forwp_social_items_' . md5( implode( '|', array( 'v3', $slug, $start, $end, $limit, (string) get_option( self::ITEMS_VERSION, '' ) ) ) );
 		$cached = get_transient( $key );
 		if ( is_array( $cached ) ) {
 			return $cached;

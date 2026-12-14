@@ -1,0 +1,35 @@
+/* 4WP Social front-end toolbar (administrators only). */
+.forwp-social-tb, .forwp-social-tb * { box-sizing: border-box; margin: 0; letter-spacing: normal; text-transform: none; }
+.forwp-social-tb { position: fixed; right: 16px; bottom: 16px; z-index: 9990; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2327; }
+.forwp-social-tb__toggle { min-height: 40px; padding: 0 16px; border: 0; border-radius: 0; background: #1d2327; color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.forwp-social-tb__toggle:hover { background: #2271b1; }
+.forwp-social-tb__toggle:focus-visible, .forwp-social-tb a:focus-visible { outline: 2px solid #2271b1; outline-offset: 2px; }
+.forwp-social-tb__panel { width: min(360px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 130px)); overflow-y: auto; overscroll-behavior: contain; background: #fff; border: 1px solid #c3c4c7; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.forwp-social-tb__panel[hidden] { display: none; }
+.forwp-social-tb a { color: #2271b1; text-decoration: none; }
+.forwp-social-tb a:hover { text-decoration: underline; }
+.forwp-social-tb__head { position: sticky; top: 0; display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: #f6f7f7; border-bottom: 1px solid #dcdcde; }
+.forwp-social-tb__heading { margin-right: auto !important; font-size: 14px; }
+.forwp-social-tb__section { padding: 12px 14px; border-bottom: 1px solid #f0f0f1; }
+.forwp-social-tb__section:last-child { border-bottom: 0; }
+.forwp-social-tb h3.forwp-social-tb__title { margin: 0 0 8px; font: 600 12px/1.4 inherit; font-size: 12px; font-weight: 600; font-family: inherit; color: #646970; }
+.forwp-social-tb__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.forwp-social-tb__stat { display: flex; flex-direction: column; }
+.forwp-social-tb__label { font-size: 12px; color: #646970; }
+.forwp-social-tb__number { font-size: 20px; line-height: 1.3; }
+.forwp-social-tb__up, .forwp-social-tb__down { font-size: 12px; font-style: normal; }
+.forwp-social-tb__up { color: #008a20; }
+.forwp-social-tb__down { color: #d63638; }
+.forwp-social-tb ul.forwp-social-tb__list { list-style: none; margin: 0; padding: 0; }
+.forwp-social-tb li.forwp-social-tb__row { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 0; }
+.forwp-social-tb__icon { flex: none; display: inline-flex; width: 22px; justify-content: center; }
+.forwp-social-tb__icon .forwp-social-chip__abbr { padding: 2px 3px; border-radius: 3px; font-size: 9px; font-weight: 700; line-height: 1.2; }
+.forwp-social-tb__name { flex: 1 0 34%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.forwp-social-tb__value { flex: 0 1 auto; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.forwp-social-tb__state { flex: none; font-size: 12px; color: #646970; text-align: right; }
+.forwp-social-tb__state[data-status="published"] { color: #008a20; }
+.forwp-social-tb__state[data-status="failed"] { color: #d63638; }
+.forwp-social-tb__state[data-status="manual_pending"] { color: #8a5a00; }
+.forwp-social-tb p.forwp-social-tb__note { margin: 0; color: #646970; font-size: 13px; }
+.forwp-social-tb__panel > p.forwp-social-tb__note { padding: 14px; }
+@media print { .forwp-social-tb { display: none; } }

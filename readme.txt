@@ -60,6 +60,16 @@ No. The editor button works on its own. 4WP Drive adds automatic publishing from
 
 == Changelog ==
 
+= 0.11.1 =
+* Manual platforms have a date only when you set one. A cleared date stays empty, and nothing is marked as waiting on its own.
+* Package import takes a file that is already in the Media Library instead of uploading a copy (compared by contents).
+* New: a toolbar in the bottom right corner of the site, for administrators only. Home, lists (videos, blog…) and single pages each show their own numbers, platforms and links.
+* Analytics: Google Analytics comes first and has its own panel: metric cards that switch the chart, the previous period on the same chart, pages with search, channels and sources.
+* Analytics: "Sources" next to a page shows who opens it: previous page, session source, full address, country and device.
+* Analytics: YouTube has the same panel: engaged views, part of the video watched, where viewers come from, search queries, and "Sources" for every video. Open days are not compared with full ones.
+* Analytics: periods are buttons, and every panel has its own "Fetch data" button. The GA4 Property ID moved to Settings → Accounts → Google.
+* Fixed: posts of Facebook, Instagram and TikTok could show more views for 7 days than for 28.
+
 = 0.11.0 =
 * Facebook: a post without a video now goes to the Page as text with a link card. Packages with a video are still Reels.
 * The queue no longer accepts what cannot be published: the reason is shown next to the platform in the editor.

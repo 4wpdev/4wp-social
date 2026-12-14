@@ -16,11 +16,13 @@ use ForWP\Social\Auth\OAuth_Controller;
 use ForWP\Social\Core\Module_Registry;
 use ForWP\Social\Database\Schema;
 use ForWP\Social\Modules\Posting\Queue;
+use ForWP\Social\Modules\Toolbar\Toolbar;
 use ForWP\Social\Rest\Rest_Analytics;
 use ForWP\Social\Rest\Rest_Jobs;
 use ForWP\Social\Rest\Rest_Link;
 use ForWP\Social\Rest\Rest_Oauth;
 use ForWP\Social\Rest\Rest_TikTok;
+use ForWP\Social\Rest\Rest_Toolbar;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -71,6 +73,8 @@ final class Plugin {
 		Rest_Link::register();
 		Rest_Analytics::register();
 		Rest_TikTok::register();
+		Rest_Toolbar::register();
+		Toolbar::boot();
 		\ForWP\Social\Modules\Analytics\Analytics::boot();
 
 		// Modules register on init so third-party plugins can add theirs via forwp_social_modules.

@@ -248,7 +248,7 @@ final class Package_Importer {
 	}
 
 	/**
-	 * Write bytes to uploads and create an attachment of the post.
+	 * The same file from the Media Library, or a new attachment of the post.
 	 *
 	 * @param string $bytes   File contents.
 	 * @param string $name    File name.
@@ -256,6 +256,11 @@ final class Package_Importer {
 	 * @return int|WP_Error
 	 */
 	public static function sideload( string $bytes, string $name, int $post_id ) {
+		$existing = Media_Reuse::find( $bytes, $name, $post_id );
+		if ( $existing > 0 ) {
+			return $existing;
+		}
+
 		$upload = wp_upload_bits( sanitize_file_name( $name ), null, $bytes );
 		if ( ! empty( $upload['error'] ) ) {
 			return new WP_Error( 'forwp_social_upload', (string) $upload['error'] );
@@ -276,6 +281,8 @@ final class Package_Importer {
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
+
+		Media_Reuse::remember( (int) $id, $bytes );
 
 		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/image.php';
