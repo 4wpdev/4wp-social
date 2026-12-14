@@ -289,10 +289,13 @@
 			$again.attr( 'aria-pressed', 'false' );
 		}
 		var again = 'true' === $again.attr( 'aria-pressed' );
-		var off = '1' !== $row.attr( 'data-usable' ) || active || ( done && ! again );
+		// The package has nothing for this platform; media chosen in the box may still go there.
+		var blocked = '1' === $row.attr( 'data-blocked' ) && 'package' === tiktokSource( $row.closest( '.forwp-social-box' ) );
+		var off = '1' !== $row.attr( 'data-usable' ) || blocked || active || ( done && ! again );
 		var $check = $row.find( 'input[name="forwp_social_platforms[]"]' ).prop( 'disabled', off );
-		$again.prop( 'hidden', ! done || active );
-		$row.find( '.forwp-social-when' ).prop( 'hidden', 'processing' === status || ( done && ! active && ! again ) );
+		$again.prop( 'hidden', ! done || active || blocked );
+		$row.find( '.forwp-social-note' ).prop( 'hidden', ! blocked || done || active );
+		$row.find( '.forwp-social-when' ).prop( 'hidden', 'processing' === status || ( blocked && ! active ) || ( done && ! active && ! again ) );
 		$row.find( '.forwp-social-link details' ).prop( 'hidden', done );
 		if ( off && $check.is( ':checked' ) ) {
 			$check.prop( 'checked', false ).trigger( 'change' );
@@ -391,6 +394,10 @@
 	$( document ).on( 'change', 'input[name=forwp_social_source]', function () {
 		var $box = $( this ).closest( '.forwp-social-box' );
 		$box.find( '.forwp-social-manual' ).prop( 'hidden', 'package' === this.value );
+		$box.find( '.forwp-social-row' ).each( function () {
+			syncRow( $( this ) );
+		} );
+		syncButton( $box );
 	} );
 
 	$( document ).on( 'click', '.forwp-social-publish', function ( e ) {

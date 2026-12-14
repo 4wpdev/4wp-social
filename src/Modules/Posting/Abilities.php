@@ -240,7 +240,7 @@ final class Abilities {
 			'forwp-social/publish',
 			array(
 				'label'               => __( 'Cross-post a post', '4wp-social' ),
-				'description'         => __( 'Queue a post for YouTube / TikTok / Bluesky / DEV.to / Hashnode (DEV.to and Hashnode need source "package"). source "package" uses meta.json (all api platforms when none given); "post" uses the media chosen in the editor box.', '4wp-social' ),
+				'description'         => __( 'Queue a post for YouTube / TikTok / Bluesky / DEV.to / Hashnode / daily.dev (these three need source "package"). source "package" uses meta.json (all api platforms when none given); "post" uses the media chosen in the editor box.', '4wp-social' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

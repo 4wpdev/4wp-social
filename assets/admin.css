@@ -128,6 +128,7 @@
 .forwp-social-manual[hidden] { display: none; }
 .forwp-social-source label { display: inline-flex; align-items: center; gap: 6px; }
 .forwp-social-row [hidden] { display: none; }
+.forwp-social-note { flex: 1 0 100%; color: #646970; font-size: 12px; }
 .forwp-social-platforms li > .forwp-social-when,
 .forwp-social-platforms li > .forwp-social-plan-when { box-sizing: border-box; flex: 1 0 100%; width: 100%; }
 .forwp-social-row > .forwp-social-again { flex: 0 0 auto; font-size: 12px; }

@@ -72,4 +72,10 @@ class FacebookReelsTest extends TestCase {
 		$this->assertTrue( $res->is_failed() );
 		$this->assertSame( 'Video too short', $res->message() );
 	}
+
+	public function test_post_without_video_is_text_with_a_link(): void {
+		$package = new \ForWP\Social\Core\Media_Package( array( 'title' => 'T', 'description' => "Text\n\nhttps://4wp.dev/a/" ) );
+		$this->assertSame( array( 'message' => 'Text', 'link' => 'https://4wp.dev/a/' ), Facebook_Reels_Adapter::post_fields( $package, 'https://4wp.dev/a/' ) );
+		$this->assertTrue( \ForWP\Social\Modules\Posting\Adapter_Registry::accepts_text( 'facebook.com' ) );
+	}
 }

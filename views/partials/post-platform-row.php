@@ -9,8 +9,8 @@
  * @var ForWP\Social\Modules\Posting\Job_Repository               $jobs
  * @var string                                                    $forwp_social_key
  * @var ForWP\Social\Contracts\Platform_Adapter_Interface         $forwp_social_adapter
- * @var string                                                    $forwp_social_again    Label of the repeat button.
- * @var bool                                                      $forwp_social_declared False: the package has no text for it.
+ * @var string                                                    $forwp_social_again    Label of the repeat button, '' = no button.
+ * @var string                                                    $forwp_social_blocked  Why the package cannot go there, '' = it can.
  */
 
 use ForWP\Social\Modules\Posting\Job_Repository;
@@ -23,16 +23,16 @@ defined( 'ABSPATH' ) || exit;
 $forwp_social_job    = $jobs->latest( (int) $post->ID, $forwp_social_key );
 $forwp_social_done   = $published[ $forwp_social_key ] ?? null;
 $forwp_social_ready  = $forwp_social_adapter->is_ready();
-$forwp_social_usable = $forwp_social_ready && $forwp_social_declared;
+$forwp_social_usable = $forwp_social_ready;
 $forwp_social_status = $forwp_social_job ? (string) $forwp_social_job->status : '';
 $forwp_social_active = in_array( $forwp_social_status, array( Job_Repository::QUEUED, Job_Repository::PROCESSING ), true );
 $forwp_social_status = $forwp_social_done && ! $forwp_social_active ? Job_Repository::PUBLISHED : $forwp_social_status;
 $forwp_social_queue  = Job_Repository::QUEUED === $forwp_social_status ? $forwp_social_job : null;
 $forwp_social_label  = $forwp_social_adapter->get_label();
 ?>
-<li class="forwp-social-row" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>" data-usable="<?php echo $forwp_social_usable ? '1' : '0'; ?>" data-done="<?php echo $forwp_social_done ? '1' : '0'; ?>">
+<li class="forwp-social-row" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>" data-usable="<?php echo $forwp_social_usable ? '1' : '0'; ?>" data-done="<?php echo $forwp_social_done ? '1' : '0'; ?>" data-blocked="<?php echo '' !== $forwp_social_blocked ? '1' : '0'; ?>">
 	<label>
-		<input type="checkbox" name="forwp_social_platforms[]" value="<?php echo esc_attr( $forwp_social_key ); ?>" <?php disabled( ! $forwp_social_usable || $forwp_social_active || $forwp_social_done ); ?> />
+		<input type="checkbox" name="forwp_social_platforms[]" value="<?php echo esc_attr( $forwp_social_key ); ?>" <?php disabled( ! $forwp_social_usable || '' !== $forwp_social_blocked || $forwp_social_active || $forwp_social_done ); ?> />
 		<?php echo Platform_Icons::render( $forwp_social_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 		<span><?php echo esc_html( $forwp_social_label ); ?></span>
 	</label>
@@ -43,13 +43,16 @@ $forwp_social_label  = $forwp_social_adapter->get_label();
 			<?php echo esc_html( Status_Column::status_label( $forwp_social_status ) ); ?>
 		<?php elseif ( ! $forwp_social_ready ) : ?>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=forwp-social-settings&tab=accounts' ) ); ?>"><?php esc_html_e( 'connect', '4wp-social' ); ?></a>
-		<?php elseif ( ! $forwp_social_declared ) : ?>
-			<?php esc_html_e( 'not in meta.json', '4wp-social' ); ?>
 		<?php endif; ?>
 	</span>
+	<?php if ( $forwp_social_usable && '' !== $forwp_social_blocked ) : ?>
+		<small class="forwp-social-note"<?php echo $forwp_social_done || $forwp_social_active ? ' hidden' : ''; ?>><?php echo esc_html( $forwp_social_blocked ); ?></small>
+	<?php endif; ?>
 	<?php if ( $forwp_social_usable ) : ?>
-		<input type="datetime-local" class="forwp-social-when" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>" data-job-id="<?php echo esc_attr( $forwp_social_queue ? (string) $forwp_social_queue->id : '' ); ?>" value="<?php echo esc_attr( $forwp_social_queue ? Rest_Jobs::local_input( (string) $forwp_social_queue->run_at ) : '' ); ?>" title="<?php esc_attr_e( 'Publish date on this platform (empty: as soon as possible)', '4wp-social' ); ?>" aria-label="<?php /* translators: %s: platform name. */ echo esc_attr( sprintf( __( 'Publish date on %s', '4wp-social' ), $forwp_social_label ) ); ?>"<?php echo Job_Repository::PUBLISHED === $forwp_social_status || Job_Repository::PROCESSING === $forwp_social_status ? ' hidden' : ''; ?> />
-		<button type="button" class="button-link forwp-social-again" aria-pressed="false"<?php echo Job_Repository::PUBLISHED === $forwp_social_status ? '' : ' hidden'; ?>><?php echo esc_html( $forwp_social_again ); ?></button>
+		<input type="datetime-local" class="forwp-social-when" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>" data-job-id="<?php echo esc_attr( $forwp_social_queue ? (string) $forwp_social_queue->id : '' ); ?>" value="<?php echo esc_attr( $forwp_social_queue ? Rest_Jobs::local_input( (string) $forwp_social_queue->run_at ) : '' ); ?>" title="<?php esc_attr_e( 'Publish date on this platform (empty: as soon as possible)', '4wp-social' ); ?>" aria-label="<?php /* translators: %s: platform name. */ echo esc_attr( sprintf( __( 'Publish date on %s', '4wp-social' ), $forwp_social_label ) ); ?>"<?php echo Job_Repository::PUBLISHED === $forwp_social_status || Job_Repository::PROCESSING === $forwp_social_status || ( '' !== $forwp_social_blocked && ! $forwp_social_active ) ? ' hidden' : ''; ?> />
+		<?php if ( '' !== $forwp_social_again ) : ?>
+			<button type="button" class="button-link forwp-social-again" aria-pressed="false"<?php echo Job_Repository::PUBLISHED === $forwp_social_status ? '' : ' hidden'; ?>><?php echo esc_html( $forwp_social_again ); ?></button>
+		<?php endif; ?>
 	<?php endif; ?>
 	<?php if ( $forwp_social_done || $forwp_social_usable ) : ?>
 		<div class="forwp-social-link" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>">

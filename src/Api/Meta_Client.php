@@ -1,6 +1,6 @@
 <?php
 /**
- * Meta Graph API: Facebook Page Reels (start → upload → finish → status).
+ * Meta Graph API: Facebook Page posts and Reels (start → upload → finish → status).
  *
  * @package ForWP\Social
  */
@@ -130,6 +130,33 @@ final class Meta_Client {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Publish a Page post.
+	 *
+	 * @param string                $page_id Page ID.
+	 * @param array<string, string> $fields  message, link.
+	 * @return string|WP_Error Post ID.
+	 */
+	public function page_post( string $page_id, array $fields ) {
+		$res = Meta_OAuth_Provider::graph( 'POST', $page_id . '/feed', $fields, $this->token );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+
+		return empty( $res['id'] ) ? new WP_Error( 'forwp_social_meta_post', __( 'Facebook did not return a post ID. Check the Page before publishing again.', '4wp-social' ) ) : (string) $res['id'];
+	}
+
+	/**
+	 * Public link of a Page post ('' when not available).
+	 *
+	 * @param string $post_id Post ID.
+	 */
+	public function post_permalink( string $post_id ): string {
+		$res = Meta_OAuth_Provider::graph( 'GET', $post_id, array( 'fields' => 'permalink_url' ), $this->token );
+
+		return is_wp_error( $res ) ? '' : (string) ( $res['permalink_url'] ?? '' );
 	}
 
 	/**

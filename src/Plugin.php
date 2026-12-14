@@ -10,6 +10,7 @@ namespace ForWP\Social;
 use ForWP\Social\Admin\Admin_Menu;
 use ForWP\Social\Auth\Bluesky_Account;
 use ForWP\Social\Auth\DevTo_Account;
+use ForWP\Social\Auth\DailyDev_Account;
 use ForWP\Social\Auth\Hashnode_Account;
 use ForWP\Social\Auth\OAuth_Controller;
 use ForWP\Social\Core\Module_Registry;
@@ -63,6 +64,7 @@ final class Plugin {
 		Bluesky_Account::boot();
 		DevTo_Account::boot();
 		Hashnode_Account::boot();
+		DailyDev_Account::boot();
 		Admin_Menu::instance()->boot();
 		Rest_Oauth::register();
 		Rest_Jobs::register();

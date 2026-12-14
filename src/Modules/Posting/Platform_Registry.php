@@ -32,7 +32,7 @@ final class Platform_Registry {
 			array( 'x.com', 'X.com', '', 'https://x.com/compose/post', true ),
 			array( 'medium.com', 'Medium', '', 'https://medium.com/new-story', true ),
 			array( 'hashnode.com', 'Hashnode', 'hashnode.com', 'https://hashnode.com/draft', true ),
-			array( 'daily.dev', 'daily.dev', '', 'https://app.daily.dev/', true ),
+			array( 'daily.dev', 'daily.dev', 'daily.dev', 'https://app.daily.dev/', true ),
 			array( 'linkedin.com', 'LinkedIn', '', 'https://www.linkedin.com/feed/', true ),
 			array( 'reddit.com', 'Reddit', '', 'https://www.reddit.com/submit', false ),
 			array( 'facebook.com', 'Facebook', 'facebook.com', 'https://www.facebook.com/', false ),

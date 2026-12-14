@@ -100,6 +100,7 @@ final class Post_Metabox {
 		$jobs      = new Job_Repository();
 		$snapshot  = Package_Importer::snapshot( (int) $post->ID );
 		$adapters  = self::adapters( true );
+		$blocked   = self::blocked( (int) $post->ID, $adapters );
 
 		include FORWP_SOCIAL_PATH . 'views/post-article-metabox.php';
 	}
@@ -144,6 +145,31 @@ final class Post_Metabox {
 	}
 
 	/**
+	 * Platforms the package cannot go to, with the reason. Empty for a post without an imported package:
+	 * publishing imports it first and then reports.
+	 *
+	 * @param int                                                               $post_id  Post id.
+	 * @param array<string, \ForWP\Social\Contracts\Platform_Adapter_Interface> $adapters Adapters of the box.
+	 * @return array<string, string> Platform key => reason.
+	 */
+	private static function blocked( int $post_id, array $adapters ): array {
+		if ( ! ( new Package_Reader() )->is_package_post( $post_id ) || ! get_post_meta( $post_id, Package_Importer::IMPORT_META, true ) ) {
+			return array();
+		}
+
+		$out      = array();
+		$snapshot = Package_Importer::snapshot( $post_id );
+		foreach ( array_keys( $adapters ) as $key ) {
+			$reason = Package_Reader::blocked_reason( (string) $key, $snapshot, $post_id );
+			if ( '' !== $reason ) {
+				$out[ $key ] = Posting_Service::reasons()[ $reason ];
+			}
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Adapters of one box: articles or media.
 	 *
 	 * @param bool $articles Article adapters (true) or media adapters (false).
@@ -174,6 +200,7 @@ final class Post_Metabox {
 		$jobs       = new Job_Repository();
 		$is_package = ( new Package_Reader() )->is_package_post( (int) $post->ID );
 		$adapters   = self::adapters( false );
+		$blocked    = self::blocked( (int) $post->ID, $adapters );
 
 		include FORWP_SOCIAL_PATH . 'views/post-metabox.php';
 	}
@@ -235,13 +262,7 @@ final class Post_Metabox {
 					'working'     => __( 'Publishing…', '4wp-social' ),
 					'statuses'    => array_combine( $states, array_map( array( Status_Column::class, 'status_label' ), $states ) ),
 					'skipped'     => __( 'Skipped', '4wp-social' ),
-					'reasons'     => array(
-						'not_declared'   => __( 'meta.json has no entry for this platform and no package video to reuse.', '4wp-social' ),
-						'no_article'     => __( 'meta.json has no "mode": "api" entry with a text file for this platform.', '4wp-social' ),
-						'no_adapter'     => __( 'this platform is not available.', '4wp-social' ),
-						'already_posted' => __( 'already published.', '4wp-social' ),
-						'in_queue'       => __( 'already in the queue.', '4wp-social' ),
-					),
+					'reasons'     => Posting_Service::reasons(),
 					'failed'      => __( 'Request failed.', '4wp-social' ),
 					'saveNote'    => __( 'Unsaved post: media choices are sent with the request.', '4wp-social' ),
 					'linked'      => __( 'Linked:', '4wp-social' ),

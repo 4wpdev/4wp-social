@@ -9,7 +9,10 @@
  * @var ForWP\Social\Modules\Posting\Job_Repository                       $jobs
  * @var array<string, mixed>                                              $snapshot
  * @var array<string, ForWP\Social\Contracts\Platform_Adapter_Interface>  $adapters
+ * @var array<string, string>                                              $blocked Platform key => why the package cannot go there.
  */
+
+use ForWP\Social\Modules\Posting\Package_Reader;
 
 defined( 'ABSPATH' ) || exit;
 ?>
@@ -17,9 +20,10 @@ defined( 'ABSPATH' ) || exit;
 	<ul class="forwp-social-platforms">
 		<?php
 		foreach ( $adapters as $forwp_social_key => $forwp_social_adapter ) {
-			$forwp_social_again = __( 'Update the article', '4wp-social' );
-			// An empty snapshot means the package is not imported yet: publishing imports it and reports what is missing.
-			$forwp_social_declared = empty( $snapshot ) || isset( $snapshot[ $forwp_social_key ] );
+			$forwp_social_link = Package_Reader::is_link( $forwp_social_key, isset( $snapshot[ $forwp_social_key ] ) ? (array) ( $snapshot[ $forwp_social_key ]['entry'] ?? array() ) : null, (int) $post->ID );
+			// A shared link cannot be updated.
+			$forwp_social_again   = $forwp_social_link ? '' : __( 'Update the article', '4wp-social' );
+			$forwp_social_blocked = $blocked[ $forwp_social_key ] ?? '';
 			include FORWP_SOCIAL_PATH . 'views/partials/post-platform-row.php';
 		}
 		?>

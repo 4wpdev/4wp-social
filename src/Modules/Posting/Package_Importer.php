@@ -130,7 +130,7 @@ final class Package_Importer {
 
 			if ( Adapter_Registry::is_article( $platform ) ) {
 				$item['article_text'] = $text;
-				if ( '' === trim( $text ) ) {
+				if ( '' === trim( $text ) && ! Package_Reader::is_link( $platform, $entry, $post_id ) ) {
 					$errors[] = $platform . ' file: ' . __( 'the article text was not found.', '4wp-social' );
 				}
 			}

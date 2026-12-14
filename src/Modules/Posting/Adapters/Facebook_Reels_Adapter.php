@@ -1,6 +1,6 @@
 <?php
 /**
- * Facebook Page Reels: start → upload → finish → poll status (ADR 0004).
+ * Facebook Page: a Reel when the package has a video (ADR 0004), else a post with a link (ADR 0017).
  *
  * @package ForWP\Social
  */
@@ -11,16 +11,17 @@ use ForWP\Social\Api\Meta_Client;
 use ForWP\Social\Auth\Credentials_Store;
 use ForWP\Social\Auth\Meta_OAuth_Provider;
 use ForWP\Social\Auth\OAuth_Controller;
-use ForWP\Social\Contracts\Platform_Adapter_Interface;
+use ForWP\Social\Contracts\Text_Capable_Interface;
 use ForWP\Social\Core\Media_Package;
 use ForWP\Social\Core\Publish_Result;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Asynchronous: publish() returns processing with the video ID, check() polls until publishing completes.
+ * A Reel is asynchronous: publish() returns processing with the video ID, check() polls until publishing completes.
+ * A link post is published at once.
  */
-final class Facebook_Reels_Adapter implements Platform_Adapter_Interface {
+final class Facebook_Reels_Adapter implements Text_Capable_Interface {
 
 	public const SLUG = 'facebook.com';
 
@@ -29,7 +30,7 @@ final class Facebook_Reels_Adapter implements Platform_Adapter_Interface {
 	}
 
 	public function get_label(): string {
-		return 'Facebook Reels';
+		return 'Facebook';
 	}
 
 	public function is_ready(): bool {
@@ -38,7 +39,7 @@ final class Facebook_Reels_Adapter implements Platform_Adapter_Interface {
 
 	public function publish( Media_Package $package ): Publish_Result {
 		if ( ! $package->has_video() ) {
-			return Publish_Result::failed( __( 'No video file to upload.', '4wp-social' ), false );
+			return $this->publish_post( $package );
 		}
 
 		$page = self::page();
@@ -77,6 +78,51 @@ final class Facebook_Reels_Adapter implements Platform_Adapter_Interface {
 		}
 
 		return self::result_from_status( $reference, $res );
+	}
+
+	/**
+	 * Text and link of a Page post; Facebook builds the card from the link. Pure.
+	 *
+	 * @param Media_Package $package Package.
+	 * @param string        $link    Material URL.
+	 * @return array<string, string>
+	 */
+	public static function post_fields( Media_Package $package, string $link ): array {
+		$text = trim( '' !== trim( $package->description() ) ? $package->description() : $package->title() );
+
+		return array_filter(
+			array(
+				'message' => Tumblr_Adapter::text( $text, $link ),
+				'link'    => $link,
+			)
+		);
+	}
+
+	/**
+	 * Page post without a video.
+	 *
+	 * @param Media_Package $package Package.
+	 */
+	private function publish_post( Media_Package $package ): Publish_Result {
+		if ( 'public' !== $package->privacy() ) {
+			return Publish_Result::failed( __( 'A Facebook Page post is public at once; set privacy to public to post there.', '4wp-social' ), false );
+		}
+
+		$page = self::page();
+		if ( is_string( $page ) ) {
+			return Publish_Result::failed( $page, false );
+		}
+
+		$client  = new Meta_Client( $page['access_token'] );
+		$post_id = $client->page_post( $page['id'], self::post_fields( $package, (string) get_permalink( $package->post_id() ) ) );
+		if ( is_wp_error( $post_id ) ) {
+			// Only an answer from Facebook is safe to retry: after a lost connection the post may exist.
+			return Publish_Result::failed( $post_id->get_error_message(), 'forwp_social_meta_graph' === $post_id->get_error_code() );
+		}
+
+		$url = $client->post_permalink( $post_id );
+
+		return Publish_Result::published( $post_id, '' !== $url ? $url : 'https://www.facebook.com/' . $post_id );
 	}
 
 	/**

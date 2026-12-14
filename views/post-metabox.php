@@ -10,6 +10,7 @@
  * @var ForWP\Social\Modules\Posting\Job_Repository                       $jobs
  * @var bool                                                              $is_package
  * @var array<string, ForWP\Social\Contracts\Platform_Adapter_Interface>  $adapters
+ * @var array<string, string>                                              $blocked Platform key => why the package cannot go there.
  */
 
 use ForWP\Social\Modules\Posting\Adapters\TikTok_Adapter;
@@ -26,8 +27,8 @@ $forwp_social_files = array(
 	<ul class="forwp-social-platforms">
 		<?php
 		foreach ( $adapters as $forwp_social_key => $forwp_social_adapter ) {
-			$forwp_social_again    = __( 'Publish again', '4wp-social' );
-			$forwp_social_declared = true;
+			$forwp_social_again   = __( 'Publish again', '4wp-social' );
+			$forwp_social_blocked = $blocked[ $forwp_social_key ] ?? '';
 			include FORWP_SOCIAL_PATH . 'views/partials/post-platform-row.php';
 		}
 		?>

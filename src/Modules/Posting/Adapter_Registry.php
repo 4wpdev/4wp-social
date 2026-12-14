@@ -9,9 +9,11 @@ namespace ForWP\Social\Modules\Posting;
 
 use ForWP\Social\Contracts\Article_Adapter_Interface;
 use ForWP\Social\Contracts\Image_Capable_Interface;
+use ForWP\Social\Contracts\Link_Capable_Interface;
 use ForWP\Social\Contracts\Platform_Adapter_Interface;
 use ForWP\Social\Contracts\Text_Capable_Interface;
 use ForWP\Social\Modules\Posting\Adapters\Bluesky_Adapter;
+use ForWP\Social\Modules\Posting\Adapters\DailyDev_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\DevTo_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Facebook_Reels_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Hashnode_Adapter;
@@ -67,6 +69,7 @@ final class Adapter_Registry {
 			Bluesky_Adapter::SLUG         => new Bluesky_Adapter(),
 			DevTo_Adapter::SLUG           => new DevTo_Adapter(),
 			Hashnode_Adapter::SLUG        => new Hashnode_Adapter(),
+			DailyDev_Adapter::SLUG        => new DailyDev_Adapter(),
 			Facebook_Reels_Adapter::SLUG  => new Facebook_Reels_Adapter(),
 			Instagram_Reels_Adapter::SLUG => new Instagram_Reels_Adapter(),
 			Pinterest_Adapter::SLUG       => new Pinterest_Adapter(),
@@ -104,6 +107,15 @@ final class Adapter_Registry {
 	 */
 	public static function is_article( string $slug ): bool {
 		return self::get( $slug ) instanceof Article_Adapter_Interface;
+	}
+
+	/**
+	 * Whether an article platform can also share the post as a link (daily.dev).
+	 *
+	 * @param string $slug Platform key.
+	 */
+	public static function accepts_link( string $slug ): bool {
+		return self::get( $slug ) instanceof Link_Capable_Interface;
 	}
 
 	/**

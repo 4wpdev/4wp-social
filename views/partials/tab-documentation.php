@@ -63,9 +63,10 @@ $forwp_social_copy_example = "## Title\n```\n4WP FAQ: FAQ Schema for the Core Ac
 </div>
 
 <div class="forwp-social-panel">
-	<h3 class="forwp-social-section-title"><?php esc_html_e( 'Text articles (DEV.to, Hashnode)', '4wp-social' ); ?></h3>
+	<h3 class="forwp-social-section-title"><?php esc_html_e( 'Text articles (DEV.to, Hashnode, daily.dev)', '4wp-social' ); ?></h3>
 	<p class="forwp-social-muted"><?php esc_html_e( 'Only for posts with a meta.json package. The "4WP Social: articles" box appears in the editor when the post has one.', '4wp-social' ); ?></p>
-	<pre class="forwp-social-code"><?php echo esc_html( '"dev.to": { "mode": "api", "file": "post-devto.md", "cover": "cover.jpg", "privacy": "public" }' . "\n" . '"hashnode.com": { "mode": "api", "file": "hashnode.com.md", "cover": "cover.jpg", "privacy": "public" }' ); ?></pre>
+	<pre class="forwp-social-code"><?php echo esc_html( '"dev.to": { "mode": "api", "file": "post-devto.md", "cover": "cover.jpg", "privacy": "public" }' . "\n" . '"hashnode.com": { "mode": "api", "file": "hashnode.com.md", "cover": "cover.jpg", "privacy": "public" }' . "\n" . '"daily.dev": { "mode": "api", "file": "daily.dev.md", "cover": "cover.jpg", "privacy": "public" }' ); ?></pre>
+	<p class="forwp-social-muted" style="margin-top:12px"><?php esc_html_e( 'daily.dev: articles go to your squad in full (up to 20,000 characters), video posts as a link, without an entry in meta.json. "format": "link" shares a link to an article too.', '4wp-social' ); ?></p>
 	<p class="forwp-social-muted" style="margin-top:12px"><?php esc_html_e( 'The file holds optional front matter (title, description, tags, canonical_url, main_image, series, published), an optional "# Title" and the Markdown body. {{original.url}} and {{original.title}} are replaced. Without canonical_url the article points to the post.', '4wp-social' ); ?></p>
 </div>
 

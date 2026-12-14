@@ -61,6 +61,13 @@ final class Platform_Copy_Parser {
 			$tags = array_values( array_filter( array_map( 'trim', preg_split( '/[,\n]/', $found['tags'] ) ) ) );
 		}
 
+		// A plain text file, or blocks under other headings: the first block, else the whole text, is the post.
+		if ( '' === trim( implode( '', $found ) ) ) {
+			$found['description'] = preg_match( '/^\s*(```|~~~)[^\n]*\R(.*?)^\s*\1/msu', $markdown, $m )
+				? trim( $m[2] )
+				: trim( (string) preg_replace( '/^#\s+/mu', '', $markdown ) );
+		}
+
 		return array(
 			'title'       => (string) ( $found['title'] ?? '' ),
 			'description' => (string) ( $found['description'] ?? '' ),

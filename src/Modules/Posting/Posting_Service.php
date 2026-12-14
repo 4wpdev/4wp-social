@@ -68,6 +68,22 @@ final class Posting_Service {
 	}
 
 	/**
+	 * Why a platform was not queued, for people.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function reasons(): array {
+		return array(
+			'not_declared'   => __( 'meta.json has no "mode": "api" entry for this platform, and the package has no video to reuse.', '4wp-social' ),
+			'no_article'     => __( 'meta.json has no "mode": "api" entry with a text file for this platform.', '4wp-social' ),
+			'no_video'       => __( 'no video: this platform publishes only video.', '4wp-social' ),
+			'no_adapter'     => __( 'this platform is not available.', '4wp-social' ),
+			'already_posted' => __( 'already published.', '4wp-social' ),
+			'in_queue'       => __( 'already in the queue.', '4wp-social' ),
+		);
+	}
+
+	/**
 	 * Queue platforms from the post itself (editor button, MCP). Runs on the next cron tick.
 	 *
 	 * @param int                  $post_id   Post id.
@@ -81,6 +97,7 @@ final class Posting_Service {
 	public function enqueue_manual( int $post_id, array $platforms, array $options = array(), bool $force = false, array $dates = array(), array $again = array() ): array {
 		$tiktok  = TikTok_Adapter::sanitize_options( (array) ( $options['tiktok'] ?? array() ) );
 		$options = Post_Reader::sanitize( $options );
+		$video   = $options['video_id'] || ! empty( Post_Reader::saved( $post_id )['video_id'] );
 		$done    = $this->published_map( $post_id );
 		$report  = array();
 
@@ -93,6 +110,8 @@ final class Posting_Service {
 			} elseif ( Adapter_Registry::is_article( $platform ) ) {
 				// Articles come only from a package text file.
 				$reason = 'no_article';
+			} elseif ( ! $video && ! Adapter_Registry::accepts_image( $platform ) ) {
+				$reason = 'no_video';
 			} elseif ( ! $force && ! in_array( $platform, $again, true ) && isset( $done[ $platform ] ) ) {
 				$reason = 'already_posted';
 			} elseif ( $this->has_active_job( $post_id, $platform ) ) {
@@ -143,7 +162,7 @@ final class Posting_Service {
 		$keys     = null === $platforms ? Package_Reader::api_platforms( $package ) : $platforms;
 		$due      = time() + ( $delayed ? Package_Reader::delay_seconds( $package ) : 0 );
 		$done     = $this->published_map( $post_id );
-		$borrowed = Package_Reader::borrowed_item( Package_Importer::snapshot( $post_id ) );
+		$snapshot = Package_Importer::snapshot( $post_id );
 		$report   = array();
 
 		foreach ( $keys as $platform ) {
@@ -152,14 +171,10 @@ final class Posting_Service {
 			$run_at = self::not_before_publish( $post_id, $dates[ $platform ] ?? $due );
 			$reason = '';
 
-			// mode "manual" goes through Manual_Flow; articles cannot borrow a video.
-			if ( Adapter_Registry::is_article( $platform ) && ( ! is_array( $entry ) || 'api' !== ( $entry['mode'] ?? '' ) ) ) {
-				$reason = 'no_article';
-				// Not in meta.json: still goes out with the package video (Package_Reader::borrowed_item()).
-			} elseif ( ! is_array( $entry ) && null === $borrowed ) {
-				$reason = 'not_declared';
-			} elseif ( ! Adapter_Registry::get( $platform ) ) {
+			if ( ! Adapter_Registry::get( $platform ) ) {
 				$reason = 'no_adapter';
+			} elseif ( '' !== Package_Reader::blocked_reason( $platform, $snapshot, $post_id ) ) {
+				$reason = Package_Reader::blocked_reason( $platform, $snapshot, $post_id );
 			} elseif ( ! $repeat && ( isset( $done[ $platform ] ) || 'posted' === ( is_array( $entry ) ? ( $entry['status'] ?? '' ) : '' ) ) ) {
 				$reason = 'already_posted';
 			} elseif ( $this->has_active_job( $post_id, $platform ) ) {
@@ -218,7 +233,9 @@ final class Posting_Service {
 		$source  = Job_Repository::SOURCE_POST === (string) ( $job->source ?? '' ) ? $this->post_reader : $this->reader;
 		$package = $source->build( $post_id, $platform, ! $polling, Job_Repository::options( $job ) );
 		if ( is_wp_error( $package ) ) {
-			$this->fail( $job, Publish_Result::failed( $package->get_error_message() ) );
+			// The package itself is not enough: a retry cannot help.
+			$final = in_array( $package->get_error_code(), array( 'forwp_social_not_declared', 'forwp_social_no_video', 'forwp_social_no_article' ), true );
+			$this->fail( $job, Publish_Result::failed( $package->get_error_message(), ! $final ) );
 			return;
 		}
 		$tiktok = Job_Repository::options( $job )['tiktok'] ?? array();

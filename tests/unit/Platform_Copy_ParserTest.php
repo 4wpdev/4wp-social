@@ -34,6 +34,11 @@ class Platform_Copy_ParserTest extends TestCase {
 		$this->assertSame( '', $copy['title'] );
 	}
 
+	public function test_plain_text_or_other_headings_become_the_post(): void {
+		$this->assertSame( "Title\n\nText {{original.url}}", Platform_Copy_Parser::parse( "# Title\n\nText {{original.url}}\n" )['description'] );
+		$this->assertSame( 'Post text', Platform_Copy_Parser::parse( "## Post (article link)\n```\nPost text\n```\n## Notes\n```\nno\n```" )['description'] );
+	}
+
 	public function test_empty_input(): void {
 		$copy = Platform_Copy_Parser::parse( '' );
 		$this->assertSame( array(), $copy['tags'] );

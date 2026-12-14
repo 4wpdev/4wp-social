@@ -10,6 +10,7 @@ namespace ForWP\Social\Modules\Posting;
 use ForWP\Social\Contracts\Media_Source_Interface;
 use ForWP\Social\Core\Media_Package;
 use ForWP\Social\Core\Settings;
+use ForWP\Social\Modules\Video\Video_Types;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -87,6 +88,51 @@ final class Package_Reader implements Media_Source_Interface {
 	}
 
 	/**
+	 * Whether a platform gets a link to the post instead of the article text:
+	 * a video post, or an entry with "format": "link".
+	 *
+	 * @param string                    $platform Platform key.
+	 * @param array<string, mixed>|null $entry    meta.json entry, null when not declared.
+	 * @param int                       $post_id  Post id.
+	 */
+	public static function is_link( string $platform, ?array $entry, int $post_id ): bool {
+		if ( ! Adapter_Registry::accepts_link( $platform ) ) {
+			return false;
+		}
+		$is_video = Video_Types::post_type() === get_post_type( $post_id );
+		if ( null === $entry ) {
+			return $is_video;
+		}
+
+		return 'api' === ( $entry['mode'] ?? '' ) && ( $is_video || 'link' === ( $entry['format'] ?? '' ) );
+	}
+
+	/**
+	 * Why the package cannot go to a platform: a key of Posting_Service::reasons(), '' when it can.
+	 *
+	 * @param string               $platform Platform key.
+	 * @param array<string, mixed> $snapshot Platforms snapshot (only "mode": "api" entries).
+	 * @param int                  $post_id  Post id.
+	 */
+	public static function blocked_reason( string $platform, array $snapshot, int $post_id ): string {
+		$item = is_array( $snapshot[ $platform ] ?? null ) ? $snapshot[ $platform ] : null;
+		if ( self::is_link( $platform, null === $item ? null : (array) ( $item['entry'] ?? array() ), $post_id ) ) {
+			return '';
+		}
+		if ( Adapter_Registry::is_article( $platform ) ) {
+			return null === $item ? 'no_article' : '';
+		}
+		if ( null === $item ) {
+			return null === self::borrowed_item( $snapshot ) ? 'not_declared' : '';
+		}
+		if ( ! empty( $item['video_id'] ) || Adapter_Registry::accepts_text( $platform ) ) {
+			return '';
+		}
+
+		return Adapter_Registry::accepts_image( $platform ) && ( ! empty( $item['cover_id'] ) || get_post_thumbnail_id( $post_id ) ) ? '' : 'no_video';
+	}
+
+	/**
 	 * Seconds to wait after publishing the original (meta.json republish.* wins over settings).
 	 *
 	 * @param array<string, mixed> $package  meta.json data.
@@ -128,6 +174,10 @@ final class Package_Reader implements Media_Source_Interface {
 		}
 		$is_article = Adapter_Registry::is_article( $platform );
 		$item       = is_array( $snapshot[ $platform ] ?? null ) ? $snapshot[ $platform ] : ( $is_article ? null : self::borrowed_item( $snapshot ) );
+		$is_link    = self::is_link( $platform, is_array( $item ) ? (array) ( $item['entry'] ?? array() ) : null, $post_id );
+		if ( null === $item && $is_link ) {
+			$item = array();
+		}
 		if ( null === $item ) {
 			return new WP_Error( 'forwp_social_not_declared', __( 'meta.json has no api entry for this platform.', '4wp-social' ) );
 		}
@@ -150,6 +200,15 @@ final class Package_Reader implements Media_Source_Interface {
 			'cover_ms'          => (int) ( $entry['cover_ms'] ?? 0 ),
 		);
 
+		// Copy files may point to the post; article bodies are handled in with_article().
+		$replace = array(
+			'{{original.url}}'   => (string) get_permalink( $post ),
+			'{{original.title}}' => get_the_title( $post ),
+		);
+		foreach ( array( 'title', 'description' ) as $field ) {
+			$data[ $field ] = strtr( $data[ $field ], $replace );
+		}
+
 		if ( $with_media ) {
 			foreach ( array( 'video', 'captions', 'cover' ) as $key ) {
 				$id = (int) ( $item[ $key . '_id' ] ?? 0 );
@@ -169,7 +228,9 @@ final class Package_Reader implements Media_Source_Interface {
 			}
 		}
 
-		if ( $is_article ) {
+		if ( $is_link ) {
+			$data['article'] = array( 'link' => (string) get_permalink( $post ) );
+		} elseif ( $is_article ) {
 			$data = self::with_article( $data, $item, $post_id, $excerpt );
 			if ( is_wp_error( $data ) ) {
 				return $data;
