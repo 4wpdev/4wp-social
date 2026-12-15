@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.11.0
+Stable tag: 0.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,10 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.12.0 =
+* GIPHY: uploads the package GIF (the "cover" of the giphy.com entry) with tags and a link back to the post. Connect an API key in Accounts.
+* KLIPY: manual platform. KLIPY has no upload API: the button opens klipy.com/create, the link is added by hand.
 
 = 0.11.1 =
 * Manual platforms have a date only when you set one. A cleared date stays empty, and nothing is marked as waiting on its own.

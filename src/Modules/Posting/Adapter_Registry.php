@@ -15,6 +15,7 @@ use ForWP\Social\Contracts\Text_Capable_Interface;
 use ForWP\Social\Modules\Posting\Adapters\Bluesky_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\DailyDev_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\DevTo_Adapter;
+use ForWP\Social\Modules\Posting\Adapters\Giphy_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Facebook_Reels_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Hashnode_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Instagram_Reels_Adapter;
@@ -75,6 +76,7 @@ final class Adapter_Registry {
 			Pinterest_Adapter::SLUG       => new Pinterest_Adapter(),
 			Threads_Adapter::SLUG         => new Threads_Adapter(),
 			Tumblr_Adapter::SLUG          => new Tumblr_Adapter(),
+			Giphy_Adapter::SLUG           => new Giphy_Adapter(),
 		);
 
 		/**

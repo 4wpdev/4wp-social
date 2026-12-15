@@ -71,6 +71,12 @@ $forwp_social_copy_example = "## Title\n```\n4WP FAQ: FAQ Schema for the Core Ac
 </div>
 
 <div class="forwp-social-panel">
+	<h3 class="forwp-social-section-title"><?php esc_html_e( 'GIFs (GIPHY, KLIPY)', '4wp-social' ); ?></h3>
+	<pre class="forwp-social-code"><?php echo esc_html( '"giphy.com": { "mode": "api", "file": "giphy.com.md", "cover": "loop.gif" }' . "\n" . '"klipy.com": { "mode": "manual", "file": "klipy.com.md" }' ); ?></pre>
+	<p class="forwp-social-muted" style="margin-top:12px"><?php esc_html_e( 'GIPHY takes a GIF or video up to 100 MB. It has no title or description: only the tags from the "## Tags" block of the file and a link to the post. A beta key uploads 10 GIFs a day and cannot name a channel. KLIPY has no upload API: upload on klipy.com/create and paste the link.', '4wp-social' ); ?></p>
+</div>
+
+<div class="forwp-social-panel">
 	<h3 class="forwp-social-section-title"><?php esc_html_e( '3. AI agents (4WP MCP Connector)', '4wp-social' ); ?></h3>
 	<p class="forwp-social-muted"><?php esc_html_e( 'On WordPress 6.9+ the plugin registers abilities in the forwp-social category. Allow them in 4WP MCP Connector.', '4wp-social' ); ?></p>
 	<table class="widefat striped">

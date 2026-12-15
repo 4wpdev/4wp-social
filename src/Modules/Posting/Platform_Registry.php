@@ -40,6 +40,8 @@ final class Platform_Registry {
 			array( 'pinterest.com', 'Pinterest', 'pinterest.com', 'https://www.pinterest.com/pin-creation-tool/', true ),
 			array( 'threads.net', 'Threads', 'threads.net', 'https://www.threads.com/', false ),
 			array( 'tumblr.com', 'Tumblr', 'tumblr.com', 'https://www.tumblr.com/new', false ),
+			array( 'giphy.com', 'GIPHY', 'giphy.com', 'https://giphy.com/upload', true ),
+			array( 'klipy.com', 'KLIPY', '', 'https://klipy.com/create', true ),
 		);
 
 		$out = array();
@@ -64,7 +66,7 @@ final class Platform_Registry {
 	/**
 	 * Platforms added after a site saved its list (shown once, disabled; the user can delete them).
 	 */
-	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com' );
+	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com' );
 
 	/**
 	 * Add new default platforms to a saved list, once per key.

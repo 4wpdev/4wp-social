@@ -1,6 +1,6 @@
 # 4WP Social
 
-Cross-posting for WordPress: **YouTube**, **TikTok**, **Bluesky**, **Threads**, **Tumblr**, **DEV.to**, **Hashnode** and **daily.dev** via API, plus Share and Feed contours. Part of the [4WP](https://4wp.dev/) family; conventions follow 4WP Drive.
+Cross-posting for WordPress: **YouTube**, **TikTok**, **Bluesky**, **Threads**, **Tumblr**, **DEV.to**, **Hashnode**, **daily.dev** and **GIPHY** (GIFs) via API, plus Share and Feed contours. Part of the [4WP](https://4wp.dev/) family; conventions follow 4WP Drive.
 
 Architecture: `4wp-publish-hub/plugin/4wp-social/architecture.md`.
 
@@ -12,7 +12,7 @@ Architecture: `4wp-publish-hub/plugin/4wp-social/architecture.md`.
 | 4WP Drive | `forwp_drive_document_imported` → media into WP; post published → jobs (`source: package`) |
 | MCP | Abilities `forwp-social/publish`, `/status`, `/platforms`, `/calendar`, `/scheduled` (`docs/ABILITIES.md`) |
 
-Manual platforms (X, Medium, daily.dev, LinkedIn) wait for a person or the browser extension: `forwp-social/v1/crosspost*`. Every status lives in `_forwp_social_status`; the "Social" column and the calendar read only that.
+Manual platforms (X, Medium, daily.dev, LinkedIn, KLIPY) wait for a person or the browser extension: `forwp-social/v1/crosspost*`. Every status lives in `_forwp_social_status`; the "Social" column and the calendar read only that.
 
 ## WP-CLI
 
@@ -30,7 +30,7 @@ src/
 ├── Contracts/   Module, Platform_Adapter, Article_Adapter, Media_Source, Share_Service, Feed_Provider
 ├── Core/        Module_Registry, Settings, Media_Package, Publish_Result
 ├── Auth/        OAuth_Controller, Google/TikTok/Threads/Tumblr providers, Crypto, stores
-├── Api/         Http, YouTube_Client, TikTok_Client, Bluesky_Client, DevTo_Client, Hashnode_Client, DailyDev_Client, Threads_Client, Tumblr_Client
+├── Api/         Http, YouTube_Client, TikTok_Client, Bluesky_Client, DevTo_Client, Hashnode_Client, DailyDev_Client, Threads_Client, Tumblr_Client, Giphy_Client
 ├── Modules/
 │   ├── Posting/ Package_Importer, Package_Reader, Post_Reader, Posting_Service,
 │   │            Queue, Drive_Bridge, Post_Metabox, Abilities, Status_Index,
