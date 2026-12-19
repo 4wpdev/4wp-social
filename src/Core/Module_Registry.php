@@ -11,6 +11,7 @@ use ForWP\Social\Contracts\Module_Interface;
 use ForWP\Social\Modules\Feed\Feed_Module;
 use ForWP\Social\Modules\Posting\Posting_Module;
 use ForWP\Social\Modules\Share\Share_Module;
+use ForWP\Social\Modules\Gif\Gif_Module;
 use ForWP\Social\Modules\Video\Video_Module;
 
 defined( 'ABSPATH' ) || exit;
@@ -38,6 +39,7 @@ final class Module_Registry {
 			Posting_Module::SLUG => new Posting_Module(),
 			Feed_Module::SLUG    => new Feed_Module(),
 			Video_Module::SLUG   => new Video_Module(),
+			Gif_Module::SLUG     => new Gif_Module(),
 		);
 
 		/**

@@ -28,6 +28,7 @@ final class Settings {
 				'posting' => true,
 				'feed'    => false,
 				'video'   => true,
+				'gif'     => true,
 			),
 			'video'            => array(
 				'post_type' => 'video',

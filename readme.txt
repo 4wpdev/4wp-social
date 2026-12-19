@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.12.0
+Stable tag: 0.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,11 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.13.0 =
+* GIF module: CPT "gif" (no single pages) and "gif-series" taxonomy. GIFs from a material's package media are imported on package import and linked to the material.
+* GIF platforms from the GIF list: push to GIPHY (row and bulk action), KLIPY link by hand. Platform ids are kept per GIF and given to cross-posting via the forwp_social_material_gifs filter.
+* Block forwp-social/gif-board for the /gif/ page. WP-CLI: wp forwp-social gif import|list|push.
 
 = 0.12.0 =
 * GIPHY: uploads the package GIF (the "cover" of the giphy.com entry) with tags and a link back to the post. Connect an API key in Accounts.
