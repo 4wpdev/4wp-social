@@ -65,6 +65,14 @@
 					row.appendChild( icon );
 				}
 				row.appendChild( item.url ? link( item.url, item.label, 'name' ) : el( 'span', 'name', item.label ) );
+				if ( item.url && item.external ) {
+					var go = link( item.url, '↗', 'go' );
+					go.target = '_blank';
+					go.rel = 'noopener';
+					go.title = item.label;
+					go.setAttribute( 'aria-label', item.label );
+					row.appendChild( go );
+				}
 				if ( item.value ) {
 					row.appendChild( el( 'span', 'value', item.value ) );
 				}

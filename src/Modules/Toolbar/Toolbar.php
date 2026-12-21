@@ -245,12 +245,13 @@ final class Toolbar {
 				$state .= ' · ' . wp_date( get_option( 'date_format' ), (int) strtotime( (string) $entry['run_at'] ) );
 			}
 			$rows[] = array(
-				'icon'   => Platform_Icons::render( $key ),
-				'label'  => (string) ( $registry[ $key ]['label'] ?? $key ),
-				'url'    => (string) ( $entry['url'] ?? '' ),
-				'value'  => Job_Repository::PUBLISHED === $status ? self::platform_views( $key, (string) ( $entry['remote_id'] ?? '' ) ) : '',
-				'state'  => $state,
-				'status' => $status,
+				'icon'     => Platform_Icons::render( $key ),
+				'label'    => (string) ( $registry[ $key ]['label'] ?? $key ),
+				'url'      => (string) ( $entry['url'] ?? '' ),
+				'value'    => Job_Repository::PUBLISHED === $status ? self::platform_views( $key, (string) ( $entry['remote_id'] ?? '' ) ) : '',
+				'state'    => $state,
+				'status'   => $status,
+				'external' => true,
 			);
 		}
 

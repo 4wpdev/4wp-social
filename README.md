@@ -12,7 +12,7 @@ Architecture: `4wp-publish-hub/plugin/4wp-social/architecture.md`.
 | 4WP Drive | `forwp_drive_document_imported` → media into WP; post published → jobs (`source: package`) |
 | MCP | Abilities `forwp-social/publish`, `/status`, `/platforms`, `/calendar`, `/scheduled` (`docs/ABILITIES.md`) |
 
-Manual platforms (X, Medium, daily.dev, LinkedIn, KLIPY) wait for a person or the browser extension: `forwp-social/v1/crosspost*`. Every status lives in `_forwp_social_status`; the "Social" column and the calendar read only that.
+Manual platforms (X, Medium, daily.dev, LinkedIn, KLIPY, Tenor) wait for a person or the browser extension: `forwp-social/v1/crosspost*`. Every status lives in `_forwp_social_status`; the "Social" column and the calendar read only that.
 
 ## WP-CLI
 

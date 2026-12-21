@@ -25,6 +25,8 @@
 .forwp-social-tb__icon { flex: none; display: inline-flex; width: 22px; justify-content: center; }
 .forwp-social-tb__icon .forwp-social-chip__abbr { padding: 2px 3px; border-radius: 3px; font-size: 9px; font-weight: 700; line-height: 1.2; }
 .forwp-social-tb__name { flex: 1 0 34%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.forwp-social-tb a.forwp-social-tb__go { flex: none; display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border: 1px solid #c3c4c7; font-size: 13px; line-height: 1; }
+.forwp-social-tb a.forwp-social-tb__go:hover { background: #2271b1; border-color: #2271b1; color: #fff; text-decoration: none; }
 .forwp-social-tb__value { flex: 0 1 auto; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .forwp-social-tb__state { flex: none; font-size: 12px; color: #646970; text-align: right; }
 .forwp-social-tb__state[data-status="published"] { color: #008a20; }

@@ -229,7 +229,7 @@ final class Gif_Admin {
 	}
 
 	/**
-	 * Platforms box: push button or link field.
+	 * Platforms box: push button (API platforms) and the link of a GIF that is already there.
 	 *
 	 * @param WP_Post $post Post.
 	 * @return void
@@ -242,9 +242,7 @@ final class Gif_Admin {
 			$url                           = (string) ( $all[ $key ]['url'] ?? '' );
 			echo '<p><strong>' . esc_html( $label ) . '</strong><br>';
 			if ( 'api' === $mode ) {
-				if ( '' !== $url ) {
-					printf( '<a href="%s" target="_blank" rel="noopener">%s</a>', esc_url( $url ), esc_html( (string) ( $all[ $key ]['id'] ?? $url ) ) );
-				} else {
+				if ( '' === $url ) {
 					$push = wp_nonce_url(
 						add_query_arg(
 							array(
@@ -256,17 +254,16 @@ final class Gif_Admin {
 						),
 						self::PUSH_ACTION . '_' . $post->ID
 					);
-					printf( '<a class="button" href="%s">%s</a>', esc_url( $push ), esc_html__( 'Push', '4wp-social' ) );
+					printf( '<a class="button" href="%s">%s</a><br>%s<br>', esc_url( $push ), esc_html__( 'Push', '4wp-social' ), esc_html__( 'Already there? Paste the link:', '4wp-social' ) );
 				}
-			} else {
-				printf(
-					'<input type="url" class="widefat" name="forwp_gif_url[%1$s]" value="%2$s" placeholder="https://"> <a href="%3$s" target="_blank" rel="noopener">%4$s</a>',
-					esc_attr( $key ),
-					esc_attr( $url ),
-					esc_url( $upload ),
-					esc_html__( 'Upload page', '4wp-social' )
-				);
 			}
+			printf(
+				'<input type="url" class="widefat" name="forwp_gif_url[%1$s]" value="%2$s" placeholder="https://"><input type="hidden" name="forwp_gif_url_was[%1$s]" value="%2$s"> <a href="%3$s" target="_blank" rel="noopener">%4$s</a>',
+				esc_attr( $key ),
+				esc_attr( $url ),
+				esc_url( '' !== $url ? $url : ( '' !== $upload ? $upload : 'https://' . $key ) ),
+				'' !== $url ? esc_html__( 'Open', '4wp-social' ) : ( '' !== $upload ? esc_html__( 'Upload page', '4wp-social' ) : esc_html( $label ) )
+			);
 			echo '</p>';
 		}
 	}
@@ -283,7 +280,7 @@ final class Gif_Admin {
 	}
 
 	/**
-	 * Save manual platform links.
+	 * Save the platform links changed in the box. A link goes to the platform of its host, whichever field it was pasted into.
 	 *
 	 * @param int     $post_id Post id.
 	 * @param WP_Post $post    Post.
@@ -299,9 +296,16 @@ final class Gif_Admin {
 		}
 
 		$urls = isset( $_POST['forwp_gif_url'] ) && is_array( $_POST['forwp_gif_url'] ) ? wp_unslash( $_POST['forwp_gif_url'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each URL goes through esc_url_raw.
-		foreach ( Gif_Publisher::PLATFORMS as $key => $spec ) {
-			if ( 'manual' === $spec[1] && array_key_exists( $key, $urls ) ) {
-				Gif_Publisher::set_url( (int) $post_id, $key, (string) $urls[ $key ] );
+		$was  = isset( $_POST['forwp_gif_url_was'] ) && is_array( $_POST['forwp_gif_url_was'] ) ? wp_unslash( $_POST['forwp_gif_url_was'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compared only.
+		foreach ( array_keys( Gif_Publisher::PLATFORMS ) as $key ) {
+			$url = trim( (string) ( $urls[ $key ] ?? '' ) );
+			// Untouched field: a push made in another tab must not be cleared by this form.
+			if ( ! array_key_exists( $key, $urls ) || trim( (string) ( $was[ $key ] ?? '' ) ) === $url ) {
+				continue;
+			}
+			$platform = '' === $url ? $key : Gif_Publisher::platform_from_url( $url );
+			if ( '' !== $platform ) {
+				Gif_Publisher::set_url( (int) $post_id, $platform, $url );
 			}
 		}
 	}

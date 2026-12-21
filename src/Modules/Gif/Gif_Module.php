@@ -12,7 +12,7 @@ use ForWP\Social\Contracts\Module_Interface;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * GIF CPT + series taxonomy, import from packages, push to GIPHY / KLIPY, the GIF page block.
+ * GIF CPT + series taxonomy, import from packages, push to GIPHY / KLIPY / Tenor, the GIF page block.
  */
 final class Gif_Module implements Module_Interface {
 

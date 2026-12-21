@@ -14,7 +14,7 @@ use WP_Error;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * GIPHY by API (file + tags + source_post_url = the GIF's material); KLIPY by hand (URL pasted).
+ * GIPHY by API (file + tags + source_post_url = the GIF's material); KLIPY and Tenor by hand (URL pasted).
  */
 final class Gif_Publisher {
 
@@ -24,6 +24,7 @@ final class Gif_Publisher {
 	public const PLATFORMS = array(
 		'giphy.com' => array( 'GIPHY', 'api', '' ),
 		'klipy.com' => array( 'KLIPY', 'manual', 'https://klipy.com/create' ),
+		'tenor.com' => array( 'Tenor', 'manual', 'https://tenor.com/gif-maker' ),
 	);
 
 	/**
@@ -77,7 +78,7 @@ final class Gif_Publisher {
 	}
 
 	/**
-	 * Save the link of a manual upload ('' clears it).
+	 * Save the link of a GIF that is already on the platform ('' clears it).
 	 *
 	 * @param int    $gif_id   GIF post id.
 	 * @param string $platform Platform key.
@@ -95,7 +96,7 @@ final class Gif_Publisher {
 		}
 
 		$saved = Gif_Types::platforms( $gif_id )[ $platform ] ?? array();
-		if ( is_array( $saved ) && ( $saved['url'] ?? '' ) === $url ) {
+		if ( is_array( $saved ) && ( $saved['url'] ?? '' ) === $url && ( $saved['id'] ?? '' ) === self::id_from_url( $platform, $url ) ) {
 			return $saved;
 		}
 
@@ -112,18 +113,36 @@ final class Gif_Publisher {
 	}
 
 	/**
-	 * Platform id from a link: the last "-" part of a GIPHY / KLIPY GIF URL.
+	 * GIF platform of a link by its host ('' when it is not a GIF platform).
+	 *
+	 * @param string $url Link.
+	 */
+	public static function platform_from_url( string $url ): string {
+		$host = strtolower( (string) wp_parse_url( trim( $url ), PHP_URL_HOST ) );
+		foreach ( array_keys( self::PLATFORMS ) as $key ) {
+			if ( $host === $key || str_ends_with( $host, '.' . $key ) ) {
+				return $key;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Platform id from a link: the last "-" part of a GIPHY URL, the whole slug of a KLIPY or Tenor URL.
 	 *
 	 * @param string $platform Platform key.
 	 * @param string $url      Link.
 	 */
 	public static function id_from_url( string $platform, string $url ): string {
-		unset( $platform );
 		$path = trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
 		if ( '' === $path ) {
 			return '';
 		}
-		$last  = basename( $path );
+		$last = basename( $path );
+		if ( 'giphy.com' !== $platform ) {
+			return $last;
+		}
 		$parts = explode( '-', $last );
 
 		return (string) end( $parts );

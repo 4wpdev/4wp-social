@@ -48,6 +48,7 @@ final class Video_Module implements Module_Interface {
 		Post_Video_Block::boot();
 
 		add_action( 'init', array( self::class, 'maybe_flush_rewrite' ), 99 );
+		add_action( 'save_post_' . Video_Types::post_type(), array( self::class, 'fill_media' ), 15 );
 		add_action( 'save_post_' . Video_Types::post_type(), array( self::class, 'fill_transcript' ), 20, 2 );
 		add_filter( 'forwp_social_post_types', array( self::class, 'posting_types' ) );
 		add_filter( 'forwp_social_post_media', array( self::class, 'post_media' ), 10, 2 );
@@ -149,6 +150,8 @@ final class Video_Module implements Module_Interface {
 			return;
 		}
 		self::fill_series( $post_id );
+		self::fill_media( $post_id );
+		self::fill_transcript( $post_id, null );
 		if ( ! empty( wp_get_post_terms( $post_id, 'post_tag', array( 'fields' => 'ids' ) ) ) ) {
 			return;
 		}
@@ -203,6 +206,100 @@ final class Video_Module implements Module_Interface {
 		}
 
 		return array();
+	}
+
+	/**
+	 * Empty video file / duration / captions fields from what the import already attached:
+	 * the content's video block (else the first attached video), its length, the attached .srt/.vtt.
+	 *
+	 * @param int $post_id Post id.
+	 * @return void
+	 */
+	public static function fill_media( $post_id ): void {
+		$post_id = (int) $post_id;
+		if ( wp_is_post_revision( $post_id ) || Video_Types::post_type() !== get_post_type( $post_id ) ) {
+			return;
+		}
+
+		$video = (int) get_post_meta( $post_id, 'video_file_id', true );
+		if ( ! $video ) {
+			$video = self::content_video_id( $post_id );
+			if ( $video ) {
+				update_post_meta( $post_id, 'video_file_id', $video );
+			}
+		}
+
+		if ( $video && (int) get_post_meta( $post_id, 'duration', true ) <= 0 ) {
+			$data   = wp_get_attachment_metadata( $video );
+			$length = is_array( $data ) ? (int) round( (float) ( $data['length'] ?? 0 ) ) : 0;
+			if ( $length > 0 ) {
+				update_post_meta( $post_id, 'duration', $length );
+			}
+		}
+
+		if ( ! (int) get_post_meta( $post_id, 'captions_file_id', true ) ) {
+			$captions = self::attached_captions_id( $post_id );
+			if ( $captions ) {
+				update_post_meta( $post_id, 'captions_file_id', $captions );
+			}
+		}
+	}
+
+	/**
+	 * Attachment id of the first core/video block, else of the first video attached to the post.
+	 *
+	 * @param int $post_id Post id.
+	 */
+	private static function content_video_id( int $post_id ): int {
+		foreach ( parse_blocks( (string) get_post_field( 'post_content', $post_id ) ) as $block ) {
+			if ( 'core/video' === ( $block['blockName'] ?? '' ) && ! empty( $block['attrs']['id'] ) ) {
+				return (int) $block['attrs']['id'];
+			}
+		}
+
+		$ids = get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_parent'    => $post_id,
+				'post_mime_type' => 'video',
+				'post_status'    => 'inherit',
+				'fields'         => 'ids',
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+				'posts_per_page' => 1,
+			)
+		);
+
+		return $ids ? (int) $ids[0] : 0;
+	}
+
+	/**
+	 * Captions attached to the post: .srt first (the transcript parser reads SRT), else .vtt.
+	 *
+	 * @param int $post_id Post id.
+	 */
+	private static function attached_captions_id( int $post_id ): int {
+		$ids = get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_parent'    => $post_id,
+				'post_status'    => 'inherit',
+				'fields'         => 'ids',
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+				'posts_per_page' => 50,
+			)
+		);
+
+		$found = array();
+		foreach ( $ids as $id ) {
+			$ext = strtolower( (string) pathinfo( (string) get_post_meta( (int) $id, '_wp_attached_file', true ), PATHINFO_EXTENSION ) );
+			if ( in_array( $ext, array( 'srt', 'vtt' ), true ) && ! isset( $found[ $ext ] ) ) {
+				$found[ $ext ] = (int) $id;
+			}
+		}
+
+		return $found['srt'] ?? $found['vtt'] ?? 0;
 	}
 
 	/**

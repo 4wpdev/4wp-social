@@ -142,6 +142,9 @@ final class Gif_Importer {
 			if ( '' === $data['url'] && '' === $data['id'] ) {
 				continue;
 			}
+			if ( '' === $data['id'] ) {
+				$data['id'] = Gif_Publisher::id_from_url( (string) $platform, $data['url'] );
+			}
 			$found[ (string) $platform ] = $data;
 		}
 

@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.13.0
+Stable tag: 0.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,14 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.14.0 =
+* Tenor: manual GIF platform. The button opens tenor.com/gif-maker, the link is added by hand.
+* GIF box: a link field for every platform, GIPHY included. A link goes to the platform of its host.
+* KLIPY ids keep the whole slug of the link.
+* wp forwp-social gif import also refreshes the material's platforms from meta.json; the text of the material is not touched.
+* Videos: empty video file, duration and captions fields are filled from the files attached on import.
+* Site toolbar: a button that opens the platform link in a new tab.
 
 = 0.13.0 =
 * GIF module: CPT "gif" (no single pages) and "gif-series" taxonomy. GIFs from a material's package media are imported on package import and linked to the material.

@@ -8,6 +8,7 @@
 namespace ForWP\Social\Tests;
 
 use ForWP\Social\Modules\Gif\Gif_Importer;
+use ForWP\Social\Modules\Gif\Gif_Publisher;
 use PHPUnit\Framework\TestCase;
 
 final class GifTest extends TestCase {
@@ -58,6 +59,13 @@ final class GifTest extends TestCase {
 		$this->assertSame( array( 'giphy.com' ), array_keys( $ids ) );
 		$this->assertSame( 'eiTw', $ids['giphy.com']['id'] );
 		$this->assertSame( array(), Gif_Importer::platform_ids( $this->package(), 'Second.GIF' ) );
+
+		$package                           = $this->package();
+		$package['platforms']['tenor.com'] = array(
+			'cover' => 'sdlc-ai-took-build.gif',
+			'url'   => 'https://tenor.com/view/sdlc-gif-123',
+		);
+		$this->assertSame( 'sdlc-gif-123', Gif_Importer::platform_ids( $package, 'sdlc-ai-took-build.gif' )['tenor.com']['id'] );
 	}
 
 	public function test_merge_never_drops_a_published_state(): void {
@@ -67,6 +75,21 @@ final class GifTest extends TestCase {
 
 		$merged = Gif_Importer::merge_platforms( array(), array( 'giphy.com' => array( 'id' => 'eiTw', 'url' => 'u' ) ) );
 		$this->assertSame( 'package', $merged['giphy.com']['via'] );
+	}
+
+	public function test_link_gives_platform_and_id(): void {
+		$giphy = 'https://giphy.com/gifs/wordpress-4wpdev-abilitiesapi-WFJkcvzMK6uIaUeWNW';
+		$klipy = 'https://klipy.com/gifs/wordpress-abilities-api-1';
+		$tenor = 'https://tenor.com/view/wordpress-git-flow-gif-1234567890';
+
+		$this->assertSame( 'giphy.com', Gif_Publisher::platform_from_url( $giphy ) );
+		$this->assertSame( 'klipy.com', Gif_Publisher::platform_from_url( $klipy ) );
+		$this->assertSame( 'giphy.com', Gif_Publisher::platform_from_url( 'https://www.giphy.com/gifs/a-1' ) );
+		$this->assertSame( '', Gif_Publisher::platform_from_url( 'https://notgiphy.com/gifs/a-1' ) );
+		$this->assertSame( 'WFJkcvzMK6uIaUeWNW', Gif_Publisher::id_from_url( 'giphy.com', $giphy ) );
+		$this->assertSame( 'wordpress-abilities-api-1', Gif_Publisher::id_from_url( 'klipy.com', $klipy ) );
+		$this->assertSame( 'tenor.com', Gif_Publisher::platform_from_url( $tenor ) );
+		$this->assertSame( 'wordpress-git-flow-gif-1234567890', Gif_Publisher::id_from_url( 'tenor.com', $tenor ) );
 	}
 
 	public function test_copy_tags_from_snapshot(): void {

@@ -42,6 +42,7 @@ final class Platform_Registry {
 			array( 'tumblr.com', 'Tumblr', 'tumblr.com', 'https://www.tumblr.com/new', false ),
 			array( 'giphy.com', 'GIPHY', 'giphy.com', 'https://giphy.com/upload', true ),
 			array( 'klipy.com', 'KLIPY', '', 'https://klipy.com/create', true ),
+			array( 'tenor.com', 'Tenor', '', 'https://tenor.com/gif-maker', true ),
 		);
 
 		$out = array();
@@ -66,7 +67,7 @@ final class Platform_Registry {
 	/**
 	 * Platforms added after a site saved its list (shown once, disabled; the user can delete them).
 	 */
-	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com' );
+	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com', 'tenor.com' );
 
 	/**
 	 * Add new default platforms to a saved list, once per key.

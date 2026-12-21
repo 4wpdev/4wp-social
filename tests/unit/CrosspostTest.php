@@ -332,7 +332,7 @@ class CrosspostTest extends TestCase {
 		$this->assertStringContainsString( 'viewBox="0 0 512 512"', Platform_Icons::render( 'dev.to' ) );
 
 		$this->assertStringContainsString( '#0085ff', Platform_Icons::render( 'bsky.app' ) );
-		$this->assertStringContainsString( '>TH<', Platform_Icons::render( 'threads.net' ) );
+		$this->assertStringContainsString( '>TE<', Platform_Icons::render( 'tenor.com' ) );
 	}
 
 	public function test_custom_icon_wins_and_can_be_removed(): void {

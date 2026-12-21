@@ -8,6 +8,7 @@
 namespace ForWP\Social\Modules\Gif;
 
 use ForWP\Social\Modules\Posting\Package_Reader;
+use ForWP\Social\Modules\Posting\Status_Index;
 use WP_CLI;
 
 defined( 'ABSPATH' ) || exit;
@@ -18,7 +19,8 @@ defined( 'ABSPATH' ) || exit;
 final class Gif_Commands {
 
 	/**
-	 * Import the GIFs of material packages into the GIF post type.
+	 * Import the GIFs of material packages into the GIF post type and refresh the material's platforms from meta.json.
+	 * The text of the material is not touched.
 	 *
 	 * ## OPTIONS
 	 *
@@ -60,6 +62,7 @@ final class Gif_Commands {
 				continue;
 			}
 			if ( $result ) {
+				Status_Index::sync_package( (int) $id );
 				WP_CLI::log( sprintf( '#%d %s → GIF %s', $id, get_the_title( (int) $id ), implode( ', ', array_map( static fn( $g ) => '#' . $g, $result ) ) ) );
 				$total += count( $result );
 			}
