@@ -19,6 +19,7 @@ use ForWP\Social\Modules\Posting\Adapters\Giphy_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Facebook_Reels_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Hashnode_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Instagram_Reels_Adapter;
+use ForWP\Social\Modules\Posting\Adapters\Mastodon_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Pinterest_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Threads_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\TikTok_Adapter;
@@ -77,6 +78,7 @@ final class Adapter_Registry {
 			Threads_Adapter::SLUG         => new Threads_Adapter(),
 			Tumblr_Adapter::SLUG          => new Tumblr_Adapter(),
 			Giphy_Adapter::SLUG           => new Giphy_Adapter(),
+			Mastodon_Adapter::SLUG        => new Mastodon_Adapter(),
 		);
 
 		/**

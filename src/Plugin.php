@@ -13,6 +13,7 @@ use ForWP\Social\Auth\DevTo_Account;
 use ForWP\Social\Auth\Giphy_Account;
 use ForWP\Social\Auth\DailyDev_Account;
 use ForWP\Social\Auth\Hashnode_Account;
+use ForWP\Social\Auth\Mastodon_Account;
 use ForWP\Social\Auth\OAuth_Controller;
 use ForWP\Social\Core\Module_Registry;
 use ForWP\Social\Database\Schema;
@@ -69,6 +70,7 @@ final class Plugin {
 		Hashnode_Account::boot();
 		DailyDev_Account::boot();
 		Giphy_Account::boot();
+		Mastodon_Account::boot();
 		Admin_Menu::instance()->boot();
 		Rest_Oauth::register();
 		Rest_Jobs::register();

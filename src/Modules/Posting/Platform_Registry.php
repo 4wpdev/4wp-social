@@ -43,6 +43,7 @@ final class Platform_Registry {
 			array( 'giphy.com', 'GIPHY', 'giphy.com', 'https://giphy.com/upload', true ),
 			array( 'klipy.com', 'KLIPY', '', 'https://klipy.com/create', true ),
 			array( 'tenor.com', 'Tenor', '', 'https://tenor.com/gif-maker', true ),
+			array( 'mastodon.social', 'Mastodon', 'mastodon.social', 'https://mastodon.social/publish', false ),
 		);
 
 		$out = array();
@@ -67,7 +68,7 @@ final class Platform_Registry {
 	/**
 	 * Platforms added after a site saved its list (shown once, disabled; the user can delete them).
 	 */
-	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com', 'tenor.com' );
+	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com', 'tenor.com', 'mastodon.social' );
 
 	/**
 	 * Add new default platforms to a saved list, once per key.
