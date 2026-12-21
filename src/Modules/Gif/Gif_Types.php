@@ -35,14 +35,20 @@ final class Gif_Types {
 	public const PLATFORMS_META = '_forwp_gif_platforms';
 
 	/**
+	 * 1 = GIF of the day. One GIF at a time; none = the site picks a random one.
+	 */
+	public const DAY_META = 'gif_of_day';
+
+	/**
 	 * Meta key => [type, description]. Registered with show_in_rest.
 	 */
 	private const META = array(
-		'gif_file_id' => array( 'integer', 'The GIF file (Media Library attachment).' ),
-		'source_file' => array( 'string', 'File name in the material package.' ),
-		'gif_label'   => array( 'string', 'Short link text for the material (card on the GIF page).' ),
-		'gif_simple'  => array( 'string', 'The simple reading of the GIF.' ),
-		'gif_serious' => array( 'string', 'The serious reading of the GIF.' ),
+		'gif_file_id'  => array( 'integer', 'The GIF file (Media Library attachment).' ),
+		'source_file'  => array( 'string', 'File name in the material package.' ),
+		'gif_label'    => array( 'string', 'Short link text for the material (card on the GIF page).' ),
+		'gif_simple'   => array( 'string', 'The simple reading of the GIF.' ),
+		'gif_serious'  => array( 'string', 'The serious reading of the GIF.' ),
+		self::DAY_META => array( 'integer', 'GIF of the day (1 = yes).' ),
 	);
 
 	/**
@@ -185,6 +191,37 @@ final class Gif_Types {
 		unset( $allowed, $meta_key );
 
 		return current_user_can( 'edit_post', (int) $post_id );
+	}
+
+	/**
+	 * Make a GIF the GIF of the day (the previous one is cleared), or clear it.
+	 *
+	 * @param int  $gif_id GIF post id.
+	 * @param bool $on     On or off.
+	 * @return void
+	 */
+	public static function set_of_day( int $gif_id, bool $on ): void {
+		if ( ! $on ) {
+			delete_post_meta( $gif_id, self::DAY_META );
+			return;
+		}
+
+		$ids = get_posts(
+			array(
+				'post_type'      => self::POST_TYPE,
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_key'       => self::DAY_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Admin save of a small registry.
+				'no_found_rows'  => true,
+			)
+		);
+		foreach ( $ids as $id ) {
+			if ( (int) $id !== $gif_id ) {
+				delete_post_meta( (int) $id, self::DAY_META );
+			}
+		}
+		update_post_meta( $gif_id, self::DAY_META, 1 );
 	}
 
 	/**

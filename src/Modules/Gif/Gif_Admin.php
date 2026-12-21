@@ -224,8 +224,24 @@ final class Gif_Admin {
 	 * @return void
 	 */
 	public static function meta_boxes(): void {
+		add_meta_box( 'forwp-gif-day', __( 'GIF of the day', '4wp-social' ), array( self::class, 'day_box' ), Gif_Types::POST_TYPE, 'side', 'high' );
 		add_meta_box( 'forwp-gif-platforms', __( 'Platforms', '4wp-social' ), array( self::class, 'platforms_box' ), Gif_Types::POST_TYPE, 'side' );
 		add_meta_box( 'forwp-gif-materials', __( 'Materials', '4wp-social' ), array( self::class, 'materials_box' ), Gif_Types::POST_TYPE, 'side' );
+	}
+
+	/**
+	 * GIF of the day box: one checkbox.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return void
+	 */
+	public static function day_box( $post ): void {
+		printf(
+			'<label><input type="checkbox" name="forwp_gif_of_day" value="1"%s> %s</label><p class="description">%s</p>',
+			checked( (int) get_post_meta( (int) $post->ID, Gif_Types::DAY_META, true ), 1, false ),
+			esc_html__( 'Show as GIF of the day', '4wp-social' ),
+			esc_html__( 'One GIF at a time: the previous one is cleared. If none is set, a random GIF is shown.', '4wp-social' )
+		);
 	}
 
 	/**
@@ -293,6 +309,12 @@ final class Gif_Admin {
 		}
 		if ( wp_is_post_revision( (int) $post_id ) || ! current_user_can( 'edit_post', (int) $post_id ) ) {
 			return;
+		}
+
+		// Only on a change: a form left open in another tab must not clear a newer choice.
+		$day = isset( $_POST['forwp_gif_of_day'] );
+		if ( (bool) (int) get_post_meta( (int) $post_id, Gif_Types::DAY_META, true ) !== $day ) {
+			Gif_Types::set_of_day( (int) $post_id, $day );
 		}
 
 		$urls = isset( $_POST['forwp_gif_url'] ) && is_array( $_POST['forwp_gif_url'] ) ? wp_unslash( $_POST['forwp_gif_url'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each URL goes through esc_url_raw.
