@@ -52,6 +52,7 @@ final class Gif_Module implements Module_Interface {
 	public function boot(): void {
 		Gif_Types::register();
 		Gif_Board_Block::boot();
+		Gif_Sync::boot();
 
 		// After Package_Importer (it fires this action at the end of a Drive import).
 		add_action( 'forwp_social_package_imported', array( Gif_Importer::class, 'on_package_imported' ), 20, 2 );

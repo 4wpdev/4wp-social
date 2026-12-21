@@ -72,6 +72,11 @@ final class Gif_Importer {
 			$ids[] = $gif_id;
 		}
 
+		// After all of them: with several GIFs the link goes to the one named in "cover".
+		foreach ( $ids as $gif_id ) {
+			Gif_Sync::gif( (int) $gif_id );
+		}
+
 		return $ids;
 	}
 

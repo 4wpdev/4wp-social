@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI: wp forwp-social gif import|list|push.
+ * WP-CLI: wp forwp-social gif import|list|push|sync.
  *
  * @package ForWP\Social
  */
@@ -69,6 +69,44 @@ final class Gif_Commands {
 		}
 
 		WP_CLI::success( sprintf( '%d GIF(s) imported.', $total ) );
+	}
+
+	/**
+	 * Bring GIFs and their materials in step: a platform link known on one side is copied to the other.
+	 * Local data only, saved links are never replaced.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<gif_id>...]
+	 * : GIF posts. Default: all.
+	 *
+	 * @param array<int, string>    $args  GIF post ids.
+	 * @param array<string, string> $assoc Options.
+	 * @return void
+	 */
+	public function sync( $args, $assoc ): void {
+		unset( $assoc );
+		$ids = array_map( 'absint', (array) $args );
+		if ( array() === $ids ) {
+			$ids = get_posts(
+				array(
+					'post_type'      => Gif_Types::POST_TYPE,
+					'post_status'    => 'any',
+					'posts_per_page' => -1,
+					'fields'         => 'ids',
+				)
+			);
+		}
+
+		$total = 0;
+		foreach ( $ids as $id ) {
+			foreach ( Gif_Sync::gif( (int) $id ) as $line ) {
+				WP_CLI::log( sprintf( '#%d %s | %s', $id, get_the_title( (int) $id ), $line ) );
+				++$total;
+			}
+		}
+
+		WP_CLI::success( sprintf( '%d link(s) copied.', $total ) );
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.14.0
+Stable tag: 0.14.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,11 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.14.1 =
+* A GIF and its material share platform links: a material marked as published (extension, editor, queue) updates the GIF, a GIF pushed or linked by hand marks its materials.
+* WP-CLI: wp forwp-social gif sync copies missing links in both directions.
+* Site toolbar: no empty gap above the panel heading when the admin bar is shown.
 
 = 0.14.0 =
 * Tenor: manual GIF platform. The button opens tenor.com/gif-maker, the link is added by hand.

@@ -9,6 +9,7 @@ namespace ForWP\Social\Tests;
 
 use ForWP\Social\Modules\Gif\Gif_Importer;
 use ForWP\Social\Modules\Gif\Gif_Publisher;
+use ForWP\Social\Modules\Gif\Gif_Sync;
 use PHPUnit\Framework\TestCase;
 
 final class GifTest extends TestCase {
@@ -90,6 +91,15 @@ final class GifTest extends TestCase {
 		$this->assertSame( 'wordpress-abilities-api-1', Gif_Publisher::id_from_url( 'klipy.com', $klipy ) );
 		$this->assertSame( 'tenor.com', Gif_Publisher::platform_from_url( $tenor ) );
 		$this->assertSame( 'wordpress-git-flow-gif-1234567890', Gif_Publisher::id_from_url( 'tenor.com', $tenor ) );
+	}
+
+	public function test_only_gif_pages_are_synced(): void {
+		$this->assertTrue( Gif_Sync::is_gif_link( 'klipy.com', 'https://klipy.com/gifs/git-flow' ) );
+		$this->assertTrue( Gif_Sync::is_gif_link( 'tenor.com', 'https://tenor.com/en-GB/view/git-flow-gif-1' ) );
+		$this->assertFalse( Gif_Sync::is_gif_link( 'tenor.com', 'https://tenor.com/users/4wpdev' ) );
+		$this->assertFalse( Gif_Sync::is_gif_link( 'giphy.com', 'https://klipy.com/gifs/git-flow' ) );
+		$this->assertFalse( Gif_Sync::is_gif_link( 'dev.to', 'https://dev.to/a/b' ) );
+		$this->assertFalse( Gif_Sync::is_gif_link( 'klipy.com', '' ) );
 	}
 
 	public function test_copy_tags_from_snapshot(): void {
