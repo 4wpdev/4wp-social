@@ -12,7 +12,7 @@ use ForWP\Social\Core\Settings;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Post meta: {platform: {mode, status, url, remote_id, run_at, updated_at, via}}.
+ * Post meta: {platform: {mode, status, url, remote_id, run_at, format, updated_at, via}}.
  */
 final class Status_Index {
 
@@ -235,6 +235,7 @@ final class Status_Index {
 					'mode'   => $mode,
 					'status' => $pending ? self::MANUAL_PENDING : self::PLANNED,
 					'run_at' => $due > 0 && $auto ? gmdate( 'c', $due ) : '',
+					'format' => (string) ( $entry['format'] ?? ( $platform['format'] ?? '' ) ),
 					'via'    => 'meta.json',
 				)
 			),

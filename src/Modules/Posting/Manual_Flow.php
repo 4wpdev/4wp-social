@@ -33,7 +33,7 @@ final class Manual_Flow {
 		// After 4WP Drive (10) has written original.url and Drive_Bridge (20) has queued the API platforms.
 		add_action( 'transition_post_status', array( self::class, 'on_status' ), 30, 3 );
 		add_action( self::HOOK, array( self::class, 'due' ) );
-		add_action( self::PLAN_HOOK, array( Status_Index::class, 'sync_package' ) );
+		add_action( self::PLAN_HOOK, array( self::class, 'plan_due' ), 10, 3 );
 	}
 
 	/**
@@ -86,25 +86,58 @@ final class Manual_Flow {
 	}
 
 	/**
+	 * Cron: the date set by hand for one platform has come.
+	 *
+	 * @param int    $post_id  Post id.
+	 * @param string $platform Platform key.
+	 * @param int    $time     Date the event was made for (Unix).
+	 * @return void
+	 */
+	public static function plan_due( $post_id, $platform = '', $time = 0 ): void {
+		$post_id  = (int) $post_id;
+		$platform = (string) $platform;
+		Status_Index::sync_package( $post_id );
+
+		if ( ! Settings::get( 'manual_notify', false ) || 'publish' !== get_post_status( $post_id ) ) {
+			return;
+		}
+		if ( self::is_due( Status_Index::get( $post_id )[ $platform ] ?? array(), (int) $time ) ) {
+			self::notify( $post_id, $platform );
+		}
+	}
+
+	/**
+	 * The platform still waits for a person, and the date was not moved after the event was scheduled. Pure.
+	 *
+	 * @param array<string, string> $entry Index entry.
+	 * @param int                   $time  Date of the event (Unix).
+	 */
+	public static function is_due( array $entry, int $time ): bool {
+		return Status_Index::MANUAL_PENDING === ( $entry['status'] ?? '' )
+			&& (int) strtotime( (string) ( $entry['run_at'] ?? '' ) ) === $time;
+	}
+
+	/**
 	 * Send the Telegram list now.
 	 *
-	 * @param int $post_id Post id.
+	 * @param int    $post_id  Post id.
+	 * @param string $platform Only this platform, '' = every manual platform not published yet.
 	 * @return true|WP_Error
 	 */
-	public static function notify( int $post_id ) {
+	public static function notify( int $post_id, string $platform = '' ) {
 		$post = get_post( $post_id );
 		if ( ! $post instanceof WP_Post ) {
 			return new WP_Error( 'forwp_social_no_post', __( 'Post not found.', '4wp-social' ), array( 'status' => 404 ) );
 		}
 		if ( ! class_exists( Telegram_Channel::class ) ) {
 			$error = new WP_Error( 'forwp_social_telegram', __( 'Telegram channel is not available.', '4wp-social' ), array( 'status' => 502 ) );
-			self::remember( $post_id, array( 'notify_error' => $error->get_error_message() ) );
+			self::remember( $post_id, array( 'notify_error' => $error->get_error_message() ), $platform );
 			return $error;
 		}
 
-		$result = ( new Telegram_Channel() )->send_html( self::message( $post ) );
+		$result = ( new Telegram_Channel() )->send_html( self::message( $post, $platform ) );
 		if ( is_wp_error( $result ) ) {
-			self::remember( $post_id, array( 'notify_error' => $result->get_error_message() ) );
+			self::remember( $post_id, array( 'notify_error' => $result->get_error_message() ), $platform );
 			return $result;
 		}
 
@@ -113,23 +146,25 @@ final class Manual_Flow {
 			array(
 				'notified_at'  => gmdate( 'c' ),
 				'notify_error' => '',
-			)
+			),
+			$platform
 		);
 
 		return true;
 	}
 
 	/**
-	 * Keep the reminder result on every manual platform of the post.
+	 * Keep the reminder result on the manual platforms of the post.
 	 *
-	 * @param int                   $post_id Post id.
-	 * @param array<string, string> $fields  Fields.
+	 * @param int                   $post_id  Post id.
+	 * @param array<string, string> $fields   Fields.
+	 * @param string                $platform Only this platform, '' = all.
 	 * @return void
 	 */
-	private static function remember( int $post_id, array $fields ): void {
+	private static function remember( int $post_id, array $fields, string $platform = '' ): void {
 		$index = Status_Index::get( $post_id );
 		foreach ( $index as $key => $entry ) {
-			if ( Status_Index::MODE_MANUAL === ( $entry['mode'] ?? '' ) ) {
+			if ( Status_Index::MODE_MANUAL === ( $entry['mode'] ?? '' ) && ( '' === $platform || $platform === $key ) ) {
 				$index[ $key ] = array_merge( $entry, $fields );
 			}
 		}
@@ -137,28 +172,30 @@ final class Manual_Flow {
 	}
 
 	/**
-	 * Telegram HTML: the post and its manual platforms.
+	 * Telegram HTML: the post and the manual platforms still to be done.
 	 *
 	 * @param WP_Post $post Post.
+	 * @param string  $only Only this platform, '' = all.
 	 */
-	private static function message( WP_Post $post ): string {
+	private static function message( WP_Post $post, string $only = '' ): string {
 		$index = Status_Index::get( (int) $post->ID );
 		$lines = array(
 			'<b>' . esc_html__( 'Share this material', '4wp-social' ) . '</b>',
-			'<a href="' . esc_attr( (string) get_permalink( $post ) ) . '">' . esc_html( get_the_title( $post ) ) . '</a>',
+			'<a href="' . esc_attr( (string) get_permalink( $post ) ) . '">' . esc_html( Material_Labels::title( (int) $post->ID ) ) . '</a>',
 			'',
 		);
 
 		foreach ( Platform_Registry::all() as $key => $platform ) {
 			$entry = $index[ $key ] ?? null;
-			if ( ! is_array( $entry ) || Status_Index::MODE_MANUAL !== ( $entry['mode'] ?? '' ) ) {
+			if ( ! is_array( $entry ) || Status_Index::MODE_MANUAL !== ( $entry['mode'] ?? '' ) || ( '' !== $only && $only !== $key ) || Job_Repository::PUBLISHED === ( $entry['status'] ?? '' ) ) {
 				continue;
 			}
 			$link = '' !== (string) ( $entry['url'] ?? '' ) ? (string) $entry['url'] : (string) $platform['url'];
 			if ( '' === $link ) {
 				continue;
 			}
-			$lines[] = '<a href="' . esc_attr( $link ) . '">' . esc_html( (string) $platform['label'] ) . '</a> — ' . esc_html( (string) $entry['status'] );
+			$sent    = Material_Labels::sent( (string) ( $entry['format'] ?? $platform['format'] ) );
+			$lines[] = '<a href="' . esc_attr( $link ) . '">' . esc_html( (string) $platform['label'] ) . '</a>' . ( '' !== $sent ? ' — ' . esc_html( $sent ) : '' );
 		}
 
 		return implode( "\n", $lines );

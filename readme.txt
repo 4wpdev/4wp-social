@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.17.0
+Stable tag: 0.18.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,11 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.18.0 =
+* Telegram: a reminder is sent when the date you set by hand for a manual platform comes (with "Send the Telegram reminder" switched on). It names the platform and what to post; platforms already published are left out.
+* Extension API: type of the site record and of what is sent, publication date, all images of a platform, and a route to read a package image.
+* Titles in the extension API are plain text, without HTML entities.
 
 = 0.17.0 =
 * Dailymotion: new connector (API v2, private API key from Dailymotion Studio). Uploads the package video up to 100 MB with title, description, link and tags, allows content reuse, and waits until it is encoded. New platform, disabled until you switch it on.

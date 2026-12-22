@@ -10,6 +10,8 @@ namespace ForWP\Social\Tests;
 use DateTimeZone;
 use ForWP\Social\Modules\Posting\Adapter_Registry;
 use ForWP\Social\Modules\Posting\Calendar;
+use ForWP\Social\Modules\Posting\Manual_Flow;
+use ForWP\Social\Modules\Posting\Material_Labels;
 use ForWP\Social\Modules\Posting\Package_Reader;
 use ForWP\Social\Modules\Posting\Platform_Icons;
 use ForWP\Social\Modules\Posting\Platform_Registry;
@@ -69,6 +71,59 @@ class CrosspostTest extends TestCase {
 		$index = $this->merge( array( 'x.com' => array() ), $fixed( self::NOW + 60 ) );
 		$this->assertSame( 'planned', $index['x.com']['status'] );
 		$this->assertSame( gmdate( 'c', self::NOW + 60 ), $index['x.com']['run_at'] );
+	}
+
+	public function test_reminder_only_for_a_waiting_platform_with_the_same_date(): void {
+		$entry = array(
+			'status' => 'manual_pending',
+			'run_at' => gmdate( 'c', self::NOW ),
+		);
+		$this->assertTrue( Manual_Flow::is_due( $entry, self::NOW ) );
+		$this->assertFalse( Manual_Flow::is_due( $entry, self::NOW - 60 ) );
+		$this->assertFalse( Manual_Flow::is_due( array_merge( $entry, array( 'status' => 'published' ) ), self::NOW ) );
+		$this->assertFalse( Manual_Flow::is_due( array(), 0 ) );
+	}
+
+	public function test_plan_remembers_the_format(): void {
+		$index = $this->merge( array( 'x.com' => array( 'format' => 'article-full' ) ) );
+		$this->assertSame( 'article-full', $index['x.com']['format'] );
+	}
+
+	public function test_sent_labels(): void {
+		$expected = array(
+			'gif'                    => 'GIF',
+			'gif+text'               => 'GIF',
+			'article-modified'       => 'Longread',
+			'short-video+caption'    => 'Short',
+			'shorts'                 => 'Short',
+			'reel'                   => 'Short',
+			'video+long-description' => 'Video',
+			'video-pin'              => 'Pin',
+			'short-note+image'       => 'Note',
+			'text+image+link'        => 'Note',
+			'link'                   => 'Link',
+			''                       => '',
+		);
+		foreach ( $expected as $format => $label ) {
+			$this->assertSame( $label, Material_Labels::sent( (string) $format ), (string) $format );
+		}
+	}
+
+	public function test_image_files_of_a_platform(): void {
+		$package = array(
+			'media' => array(
+				array( 'id' => 'cover', 'file' => 'cover.png' ),
+				array( 'id' => 'video', 'file' => 'clip.mp4' ),
+				array( 'id' => 'diagram', 'file' => 'img/diagram.webp' ),
+				array( 'id' => 'gone', 'file' => 'gone.png' ),
+			),
+		);
+		$files   = array( 'cover.png' => 10, 'clip.mp4' => 10, 'loop.gif' => 10 );
+		$this->assertSame( array( 'cover.png', 'img/diagram.webp' ), Rest_Crosspost::image_files( $package, array( 'media' => array( 'video', 'cover', 'diagram', 'gone' ), 'cover' => 'cover.png' ), $files ) );
+		$this->assertSame( array( 'loop.gif' ), Rest_Crosspost::image_files( $package, array( 'cover' => 'loop.gif' ), $files ) );
+		$this->assertSame( array(), Rest_Crosspost::image_files( $package, array(), $files ) );
+		$this->assertSame( '', Rest_Crosspost::image_mime( '../secret.png' ) );
+		$this->assertSame( '', Rest_Crosspost::image_mime( 'meta.json' ) );
 	}
 
 	public function test_automatic_manual_date_is_dropped(): void {

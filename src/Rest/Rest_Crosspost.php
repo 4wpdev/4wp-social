@@ -12,6 +12,7 @@ use ForWP\Social\Modules\Posting\Article_Parser;
 use ForWP\Social\Modules\Posting\Calendar;
 use ForWP\Social\Modules\Posting\Job_Repository;
 use ForWP\Social\Modules\Posting\Manual_Flow;
+use ForWP\Social\Modules\Posting\Material_Labels;
 use ForWP\Social\Modules\Posting\Package_Reader;
 use ForWP\Social\Modules\Posting\Platform_Registry;
 use ForWP\Social\Modules\Posting\Remote_Link;
@@ -67,6 +68,18 @@ final class Rest_Crosspost {
 				array(
 					'post_id'  => $post_arg,
 					'platform' => $platform_arg,
+				),
+			),
+			'/crosspost/file'      => array(
+				'GET',
+				'file',
+				'can_access',
+				array(
+					'post_id' => $post_arg,
+					'file'    => array(
+						'type'     => 'string',
+						'required' => true,
+					),
 				),
 			),
 			'/crosspost/published' => array(
@@ -280,7 +293,7 @@ final class Rest_Crosspost {
 			$text,
 			array(
 				'{{original.url}}'   => (string) ( $original['url'] ?? '' ),
-				'{{original.title}}' => get_the_title( $post_id ),
+				'{{original.title}}' => Material_Labels::title( $post_id ),
 			)
 		);
 		if ( '' !== $parsed['body'] ) {
@@ -295,7 +308,8 @@ final class Rest_Crosspost {
 
 		return array(
 			'post_id'  => $post_id,
-			'title'    => get_the_title( $post_id ),
+			'title'    => Material_Labels::title( $post_id ),
+			'record'   => Material_Labels::record( $post_id ),
 			'edit_url' => get_edit_post_link( $post_id, 'raw' ),
 			'original' => array(
 				'status' => (string) ( $original['status'] ?? '' ),
@@ -306,6 +320,7 @@ final class Rest_Crosspost {
 				'label'    => $platform['label'],
 				'mode'     => Status_Index::mode( $entry, $platform ),
 				'format'   => (string) ( $entry['format'] ?? $platform['format'] ),
+				'sent'     => Material_Labels::sent( (string) ( $entry['format'] ?? $platform['format'] ) ),
 				'status'   => $status,
 				'rules'    => isset( $entry['rules'] ) && is_array( $entry['rules'] ) ? array_values( $entry['rules'] ) : array(),
 				'media'    => isset( $entry['media'] ) && is_array( $entry['media'] ) ? array_values( $entry['media'] ) : array(),
@@ -322,6 +337,35 @@ final class Rest_Crosspost {
 				'error'   => $error,
 			),
 			'image'    => self::post_image( $post_id, $package ),
+			'images'   => self::images( $post_id, $package, $entry, is_array( $files ) ? $files : null ),
+		);
+	}
+
+	/**
+	 * One package image as base64: the hub is private, the extension cannot read it itself.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return array<string, string>|WP_Error
+	 */
+	public static function file( WP_REST_Request $request ) {
+		$file = (string) $request['file'];
+		$mime = self::image_mime( $file );
+		if ( '' === $mime ) {
+			return new WP_Error( 'forwp_social_file_type', __( 'Only images can be read.', '4wp-social' ), array( 'status' => 400 ) );
+		}
+
+		$bytes = apply_filters( 'forwp_drive_package_file', null, (int) $request['post_id'], $file );
+		if ( is_wp_error( $bytes ) ) {
+			return new WP_Error( 'forwp_social_package', $bytes->get_error_message(), array( 'status' => 502 ) );
+		}
+		if ( ! is_string( $bytes ) || '' === $bytes ) {
+			return new WP_Error( 'forwp_social_file', __( 'The image was not found in the package.', '4wp-social' ), array( 'status' => 404 ) );
+		}
+
+		return array(
+			'name' => basename( $file ),
+			'type' => $mime,
+			'data' => base64_encode( $bytes ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Binary file inside JSON.
 		);
 	}
 
@@ -426,7 +470,7 @@ final class Rest_Crosspost {
 	 * Published posts of this platform that a person can still post. Queue work is not offered.
 	 *
 	 * @param string $key Platform key.
-	 * @return array<int, array{post_id: int, title: string, status: string}>
+	 * @return array<int, array<string, int|string>>
 	 */
 	private static function waiting_materials( string $key ): array {
 		$ids = get_posts(
@@ -443,14 +487,20 @@ final class Rest_Crosspost {
 			)
 		);
 
+		$format    = (string) ( Platform_Registry::get( $key )['format'] ?? '' );
 		$materials = array();
 		foreach ( $ids as $post_id ) {
-			$status = (string) ( Status_Index::get( (int) $post_id )[ $key ]['status'] ?? '' );
+			$entry  = Status_Index::get( (int) $post_id )[ $key ] ?? array();
+			$status = (string) ( $entry['status'] ?? '' );
 			if ( in_array( $status, array( Status_Index::PLANNED, Status_Index::MANUAL_PENDING, Job_Repository::FAILED ), true ) ) {
 				$materials[] = array(
 					'post_id' => (int) $post_id,
-					'title'   => get_the_title( (int) $post_id ),
+					'title'   => Material_Labels::title( (int) $post_id ),
+					'record'  => Material_Labels::record( (int) $post_id ),
+					'sent'    => Material_Labels::sent( (string) ( $entry['format'] ?? $format ) ),
 					'status'  => $status,
+					'mode'    => (string) ( $entry['mode'] ?? '' ),
+					'run_at'  => (string) ( $entry['run_at'] ?? '' ),
 				);
 			}
 		}
@@ -512,6 +562,84 @@ final class Rest_Crosspost {
 		}
 
 		return in_array( $status, array( 'ready', 'scheduled', 'posted' ), true ) ? 'ready' : 'draft';
+	}
+
+	/**
+	 * Images of one platform: its "media" ids and "cover", or the image of the post when it has none.
+	 *
+	 * @param int                     $post_id Post id.
+	 * @param array<string, mixed>    $package meta.json data.
+	 * @param array<string, mixed>    $entry   Platform entry.
+	 * @param array<string, int>|null $files   Package files, null when unknown.
+	 * @return array<int, array{name: string, url: string, file: string}>
+	 */
+	private static function images( int $post_id, array $package, array $entry, ?array $files ): array {
+		$images = array();
+		foreach ( self::image_files( $package, $entry, $files ) as $file ) {
+			$images[] = array(
+				'name' => basename( $file ),
+				'url'  => '',
+				'file' => $file,
+			);
+		}
+		if ( array() !== $images ) {
+			return $images;
+		}
+		$image = self::post_image( $post_id, $package );
+
+		return null !== $image ? array( $image ) : array();
+	}
+
+	/**
+	 * Image files declared for a platform, no duplicates, missing ones left out. Pure.
+	 *
+	 * @param array<string, mixed>    $package meta.json data.
+	 * @param array<string, mixed>    $entry   Platform entry.
+	 * @param array<string, int>|null $files   Package files (top folder), null when unknown.
+	 * @return array<int, string>
+	 */
+	public static function image_files( array $package, array $entry, ?array $files ): array {
+		$by_id = array();
+		foreach ( is_array( $package['media'] ?? null ) ? $package['media'] : array() as $item ) {
+			if ( is_array( $item ) && isset( $item['id'], $item['file'] ) ) {
+				$by_id[ (string) $item['id'] ] = (string) $item['file'];
+			}
+		}
+
+		$names = array();
+		foreach ( is_array( $entry['media'] ?? null ) ? $entry['media'] : array() as $id ) {
+			$names[] = is_string( $id ) ? ( $by_id[ $id ] ?? '' ) : '';
+		}
+		$cover   = is_string( $entry['cover'] ?? null ) ? $entry['cover'] : '';
+		$names[] = $by_id[ $cover ] ?? $cover;
+
+		$out = array();
+		foreach ( $names as $name ) {
+			$name    = trim( str_replace( '\\', '/', $name ), '/ ' );
+			$missing = null !== $files && false === strpos( $name, '/' ) && ! isset( $files[ $name ] );
+			if ( '' !== self::image_mime( $name ) && ! $missing ) {
+				$out[ $name ] = $name;
+			}
+		}
+
+		return array_values( $out );
+	}
+
+	/**
+	 * MIME type by extension, '' when the file is not an image or leaves the package. Pure.
+	 *
+	 * @param string $file File name.
+	 */
+	public static function image_mime( string $file ): string {
+		$types = array(
+			'png'  => 'image/png',
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'gif'  => 'image/gif',
+			'webp' => 'image/webp',
+		);
+
+		return false === strpos( $file, '..' ) ? ( $types[ strtolower( pathinfo( $file, PATHINFO_EXTENSION ) ) ] ?? '' ) : '';
 	}
 
 	/**
