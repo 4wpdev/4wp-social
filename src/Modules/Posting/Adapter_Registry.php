@@ -15,6 +15,7 @@ use ForWP\Social\Contracts\Text_Capable_Interface;
 use ForWP\Social\Modules\Posting\Adapters\Bluesky_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\DailyDev_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\DevTo_Adapter;
+use ForWP\Social\Modules\Posting\Adapters\Dailymotion_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Giphy_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Facebook_Reels_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Hashnode_Adapter;
@@ -79,6 +80,7 @@ final class Adapter_Registry {
 			Tumblr_Adapter::SLUG          => new Tumblr_Adapter(),
 			Giphy_Adapter::SLUG           => new Giphy_Adapter(),
 			Mastodon_Adapter::SLUG        => new Mastodon_Adapter(),
+			Dailymotion_Adapter::SLUG     => new Dailymotion_Adapter(),
 		);
 
 		/**

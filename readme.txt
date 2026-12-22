@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.16.0
+Stable tag: 0.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,7 @@ This plugin sends your video, captions, cover, title and description to the plat
 * **Threads API** (Meta, graph.threads.net) — OAuth, the post text and the public URL of the cover image. [Terms](https://developers.facebook.com/terms/), [Privacy](https://privacycenter.instagram.com/policy).
 * **Tumblr API v2** (api.tumblr.com) — OAuth2, the post text, link to the post, tags and the uploaded cover image. [Terms](https://www.tumblr.com/docs/api_agreement), [Privacy](https://www.tumblr.com/privacy).
 * **Mastodon REST API** (the server you enter, mastodon.social by default) — your account name, the post text with link and hashtags, the uploaded video or cover image, sent with your access token. [Terms](https://mastodon.social/terms-of-service), [Privacy](https://mastodon.social/privacy-policy).
+* **Dailymotion API v2** (api.dailymotion.com, oauth2.dailymotion.com and the upload server it returns) — your channel names, the uploaded video, its title, description with the link, tags and language, sent with your private API key. [Terms](https://legal.dailymotion.com/en/terms-of-use/), [Privacy](https://legal.dailymotion.com/en/privacy-policy/).
 * **DEV.to (Forem API)** — the article text, title, tags, cover URL and canonical URL, sent with your API key. [Terms](https://dev.to/terms), [Privacy](https://dev.to/privacy).
 * **Hashnode (GraphQL API, gql-beta.hashnode.com)** — the article text, title, description, tags, cover URL and canonical URL, sent with your Personal Access Token. [Terms](https://hashnode.com/terms), [Privacy](https://hashnode.com/privacy-policy).
 * **daily.dev Public API** (api.daily.dev) — your profile and squads; the article text, title and cover URL, or a link to the post with a short comment, sent with your API token. [Terms](https://daily.dev/tos/), [Privacy](https://daily.dev/privacy/).
@@ -60,6 +61,9 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.17.0 =
+* Dailymotion: new connector (API v2, private API key from Dailymotion Studio). Uploads the package video up to 100 MB with title, description, link and tags, allows content reuse, and waits until it is encoded. New platform, disabled until you switch it on.
 
 = 0.16.0 =
 * Mastodon: new connector (REST API, access token of your own application). One post per package: text up to 500 characters with the link and hashtags, plus the video or the cover image with alt text. New platform, disabled until you switch it on.
