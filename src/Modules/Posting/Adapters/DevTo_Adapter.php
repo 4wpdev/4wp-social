@@ -45,14 +45,22 @@ final class DevTo_Adapter implements Article_Adapter_Interface {
 			return Publish_Result::failed( __( 'The DEV.to account is not connected.', '4wp-social' ), false );
 		}
 
+		$organization = DevTo_Account::find_organization( (string) ( $package->entry()['account'] ?? '' ), DevTo_Account::details()['account'], DevTo_Account::organizations() );
+		if ( is_wp_error( $organization ) ) {
+			return Publish_Result::failed( $organization->get_error_message(), false );
+		}
+
 		$client   = DevTo_Account::client();
-		$payload  = self::payload( $package );
+		$payload  = self::payload( $package, $organization ? (int) $organization['id'] : 0 );
 		$existing = self::existing_id( $package->post_id() );
+		$public   = $payload['published'];
 
 		// A post that is already on DEV.to ("Publish again") updates its article instead of duplicating it.
-		$response = $existing ? $client->update_article( $existing, $payload ) : $client->create_article( $payload );
-		if ( $existing && is_wp_error( $response ) && 404 === self::status( $response ) ) {
-			$response = $client->create_article( $payload );
+		$response = $existing ? $client->update_article( $existing, $payload ) : null;
+		$created  = null === $response || ( is_wp_error( $response ) && 404 === self::status( $response ) );
+		if ( $created ) {
+			// For an organization the article starts as a draft: DEV.to silently puts it in the profile when the key owner is not a member.
+			$response = $client->create_article( $organization ? array_merge( $payload, array( 'published' => false ) ) : $payload );
 		}
 
 		if ( is_wp_error( $response ) ) {
@@ -60,6 +68,26 @@ final class DevTo_Adapter implements Article_Adapter_Interface {
 		}
 
 		$id = (string) ( $response['id'] ?? $existing );
+
+		if ( $organization && ! self::in_organization( $response, $organization ) ) {
+			return Publish_Result::failed(
+				sprintf(
+					/* translators: 1: organization username, 2: article id. */
+					$created ? __( 'DEV.to did not put the article in the organization "%1$s": the API key owner must be its member. The article stayed a draft in the profile (id %2$s).', '4wp-social' ) : __( 'DEV.to updated the article but did not move it to the organization "%1$s": the API key owner must be its member (id %2$s).', '4wp-social' ),
+					(string) $organization['username'],
+					$id
+				),
+				false
+			);
+		}
+
+		if ( $organization && $created && $public ) {
+			$response = $client->update_article( (int) $id, $payload );
+			if ( is_wp_error( $response ) ) {
+				/* translators: 1: article id, 2: error text. */
+				return Publish_Result::failed( sprintf( __( 'The article is a draft in the organization (id %1$s) but was not published: %2$s', '4wp-social' ), $id, $response->get_error_message() ), false );
+			}
+		}
 
 		return Publish_Result::published( '0' !== $id ? $id : '', (string) ( $response['url'] ?? '' ) );
 	}
@@ -72,10 +100,11 @@ final class DevTo_Adapter implements Article_Adapter_Interface {
 	/**
 	 * Fields of POST /api/articles.
 	 *
-	 * @param Media_Package $package Package.
+	 * @param Media_Package $package         Package.
+	 * @param int           $organization_id DEV.to organization (0 = the profile).
 	 * @return array<string, mixed>
 	 */
-	public static function payload( Media_Package $package ): array {
+	public static function payload( Media_Package $package, int $organization_id = 0 ): array {
 		$article = $package->article();
 		$payload = array(
 			'title'         => $package->title(),
@@ -86,12 +115,26 @@ final class DevTo_Adapter implements Article_Adapter_Interface {
 		);
 
 		$optional = array(
-			'description' => $package->description(),
-			'main_image'  => (string) ( $article['main_image'] ?? '' ),
-			'series'      => (string) ( $article['series'] ?? '' ),
+			'description'     => $package->description(),
+			'main_image'      => (string) ( $article['main_image'] ?? '' ),
+			// DEV.to finds the series by this exact name, or creates it, in the profile or the organization.
+			'series'          => (string) ( $article['series'] ?? '' ),
+			'organization_id' => $organization_id,
 		);
 
 		return array_merge( $payload, array_filter( $optional ) );
+	}
+
+	/**
+	 * Whether the article of the response belongs to the organization. Pure.
+	 *
+	 * @param array<string, mixed>                           $response     Article response.
+	 * @param array{id: int, username: string, name: string} $organization Organization.
+	 */
+	public static function in_organization( array $response, array $organization ): bool {
+		$username = is_array( $response['organization'] ?? null ) ? (string) ( $response['organization']['username'] ?? '' ) : '';
+
+		return '' !== $username && DevTo_Account::username( $username ) === DevTo_Account::username( $organization['username'] );
 	}
 
 	/**

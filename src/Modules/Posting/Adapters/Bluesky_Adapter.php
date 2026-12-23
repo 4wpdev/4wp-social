@@ -1,6 +1,6 @@
 <?php
 /**
- * Bluesky: login → upload video blob → create post with a video embed.
+ * Bluesky: one post — text with a video, or with a link card and the cover when there is no video (ADR 0026).
  *
  * @package ForWP\Social
  */
@@ -9,9 +9,10 @@ namespace ForWP\Social\Modules\Posting\Adapters;
 
 use ForWP\Social\Api\Bluesky_Client;
 use ForWP\Social\Auth\Bluesky_Account;
-use ForWP\Social\Contracts\Platform_Adapter_Interface;
+use ForWP\Social\Contracts\Text_Capable_Interface;
 use ForWP\Social\Core\Media_Package;
 use ForWP\Social\Core\Publish_Result;
+use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * Synchronous: the post exists as soon as createRecord returns; Bluesky processes the video afterwards.
  * Bluesky has no private or unlisted posts, so only "public" packages are published.
  */
-final class Bluesky_Adapter implements Platform_Adapter_Interface {
+final class Bluesky_Adapter implements Text_Capable_Interface {
 
 	public const SLUG = Bluesky_Account::SLUG;
 
@@ -27,6 +28,11 @@ final class Bluesky_Adapter implements Platform_Adapter_Interface {
 	 * Post text limit (graphemes).
 	 */
 	private const TEXT_MAX = 300;
+
+	/**
+	 * Card thumbnail limit, bytes (app.bsky.embed.external).
+	 */
+	private const THUMB_MAX_BYTES = 1000000;
 
 	public function get_slug(): string {
 		return self::SLUG;
@@ -41,13 +47,10 @@ final class Bluesky_Adapter implements Platform_Adapter_Interface {
 	}
 
 	public function publish( Media_Package $package ): Publish_Result {
-		if ( ! $package->has_video() ) {
-			return Publish_Result::failed( __( 'No video file to upload.', '4wp-social' ), false );
-		}
 		if ( 'public' !== $package->privacy() ) {
 			return Publish_Result::failed( __( 'Bluesky posts are always public; set privacy to public to post there.', '4wp-social' ), false );
 		}
-		if ( filesize( $package->video_path() ) > Bluesky_Client::VIDEO_MAX_BYTES ) {
+		if ( $package->has_video() && filesize( $package->video_path() ) > Bluesky_Client::VIDEO_MAX_BYTES ) {
 			return Publish_Result::failed( __( 'The video is larger than the Bluesky limit of 100 MB.', '4wp-social' ), false );
 		}
 
@@ -56,19 +59,9 @@ final class Bluesky_Adapter implements Platform_Adapter_Interface {
 			return Publish_Result::failed( $client->get_error_message(), false );
 		}
 
-		$blob = $client->upload_blob( $package->video_path(), 'video/mp4' );
-		if ( is_wp_error( $blob ) ) {
-			return Publish_Result::failed( $blob->get_error_message() );
-		}
-
-		$embed = array(
-			'$type' => 'app.bsky.embed.video',
-			'video' => $blob,
-			'alt'   => $package->title(),
-		);
-		$ratio = self::aspect_ratio( $package->video_path() );
-		if ( $ratio ) {
-			$embed['aspectRatio'] = $ratio;
+		$embed = $package->has_video() ? self::video_embed( $client, $package ) : self::card_embed( $client, $package );
+		if ( is_wp_error( $embed ) ) {
+			return Publish_Result::failed( $embed->get_error_message() );
 		}
 
 		$text   = self::text( $package );
@@ -94,6 +87,107 @@ final class Bluesky_Adapter implements Platform_Adapter_Interface {
 	public function check( string $reference, Media_Package $package ): Publish_Result {
 		// publish() never returns processing.
 		return Publish_Result::published( $reference, self::post_url( Bluesky_Client::rkey( $reference ) ) );
+	}
+
+	/**
+	 * Uploaded video.
+	 *
+	 * @param Bluesky_Client $client  Logged-in client.
+	 * @param Media_Package  $package Package.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private static function video_embed( Bluesky_Client $client, Media_Package $package ) {
+		$blob = $client->upload_blob( $package->video_path(), 'video/mp4' );
+		if ( is_wp_error( $blob ) ) {
+			return $blob;
+		}
+
+		$embed = array(
+			'$type' => 'app.bsky.embed.video',
+			'video' => $blob,
+			'alt'   => $package->title(),
+		);
+		$ratio = self::aspect_ratio( $package->video_path() );
+		if ( $ratio ) {
+			$embed['aspectRatio'] = $ratio;
+		}
+
+		return $embed;
+	}
+
+	/**
+	 * Link card to the material with the cover. A cover that is too large or not an image is left out.
+	 *
+	 * @param Bluesky_Client $client  Logged-in client.
+	 * @param Media_Package  $package Package.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private static function card_embed( Bluesky_Client $client, Media_Package $package ) {
+		$thumb = null;
+		$image = self::thumb_path( array( $package->cover_path(), self::large_thumbnail( $package->post_id() ) ) );
+		if ( '' !== $image ) {
+			$thumb = $client->upload_blob( $image, (string) ( wp_check_filetype( $image )['type'] ?? 'image/jpeg' ) );
+			if ( is_wp_error( $thumb ) ) {
+				return $thumb;
+			}
+		}
+
+		$excerpt = html_entity_decode( wp_strip_all_tags( (string) get_the_excerpt( $package->post_id() ) ), ENT_QUOTES, 'UTF-8' );
+
+		return self::card( (string) get_permalink( $package->post_id() ), $package->title(), $excerpt, $thumb );
+	}
+
+	/**
+	 * External embed. Pure.
+	 *
+	 * @param string                    $url         Material URL.
+	 * @param string                    $title       Card title.
+	 * @param string                    $description Card description.
+	 * @param array<string, mixed>|null $thumb       Uploaded image blob.
+	 * @return array<string, mixed>
+	 */
+	public static function card( string $url, string $title, string $description, ?array $thumb ): array {
+		$external = array(
+			'uri'         => $url,
+			'title'       => $title,
+			'description' => trim( $description ),
+		);
+		if ( $thumb ) {
+			$external['thumb'] = $thumb;
+		}
+
+		return array(
+			'$type'    => 'app.bsky.embed.external',
+			'external' => $external,
+		);
+	}
+
+	/**
+	 * First readable JPEG / PNG / WebP / GIF within the thumbnail limit ('' = none).
+	 *
+	 * @param array<int, string> $paths Candidates.
+	 */
+	public static function thumb_path( array $paths ): string {
+		foreach ( $paths as $path ) {
+			if ( '' !== $path && is_readable( $path ) && preg_match( '/\.(jpe?g|png|webp|gif)$/i', $path ) && (int) filesize( $path ) <= self::THUMB_MAX_BYTES ) {
+				return $path;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Local path of the "large" size of the featured image ('' = none).
+	 *
+	 * @param int $post_id Post id.
+	 */
+	private static function large_thumbnail( int $post_id ): string {
+		$id   = (int) get_post_thumbnail_id( $post_id );
+		$size = $id ? image_get_intermediate_size( $id, 'large' ) : false;
+		$file = $id ? (string) get_attached_file( $id ) : '';
+
+		return is_array( $size ) && ! empty( $size['file'] ) && '' !== $file ? dirname( $file ) . '/' . basename( (string) $size['file'] ) : '';
 	}
 
 	/**

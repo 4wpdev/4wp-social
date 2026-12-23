@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.18.0
+Stable tag: 0.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,12 +39,12 @@ This plugin sends your video, captions, cover, title and description to the plat
 * **YouTube Data API v3** (Google) — upload, thumbnail, captions. [Terms](https://developers.google.com/youtube/terms/api-services-terms-of-service), [Privacy](https://policies.google.com/privacy).
 * **TikTok Content Posting API** — upload and status. [Terms](https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en), [Privacy](https://www.tiktok.com/legal/page/row/privacy-policy/en).
 * **Pinterest API v5** — OAuth, boards, image pins, video upload (media) and video pins; api-sandbox.pinterest.com for apps with Trial access. [Terms](https://policy.pinterest.com/en/developer-guidelines), [Privacy](https://policy.pinterest.com/en/privacy-policy).
-* **Bluesky (AT Protocol, bsky.social)** — login with an app password, video upload and post. [Terms](https://bsky.social/about/support/tos), [Privacy](https://bsky.social/about/support/privacy-policy).
+* **Bluesky (AT Protocol, bsky.social)** — login with an app password, the post text with the uploaded video, or with a link card and the cover image. [Terms](https://bsky.social/about/support/tos), [Privacy](https://bsky.social/about/support/privacy-policy).
 * **Threads API** (Meta, graph.threads.net) — OAuth, the post text and the public URL of the cover image. [Terms](https://developers.facebook.com/terms/), [Privacy](https://privacycenter.instagram.com/policy).
 * **Tumblr API v2** (api.tumblr.com) — OAuth2, the post text, link to the post, tags and the uploaded cover image. [Terms](https://www.tumblr.com/docs/api_agreement), [Privacy](https://www.tumblr.com/privacy).
 * **Mastodon REST API** (the server you enter, mastodon.social by default) — your account name, the post text with link and hashtags, the uploaded video or cover image, sent with your access token. [Terms](https://mastodon.social/terms-of-service), [Privacy](https://mastodon.social/privacy-policy).
 * **Dailymotion API v2** (api.dailymotion.com, oauth2.dailymotion.com and the upload server it returns) — your channel names, the uploaded video, its title, description with the link, tags and language, sent with your private API key. [Terms](https://legal.dailymotion.com/en/terms-of-use/), [Privacy](https://legal.dailymotion.com/en/privacy-policy/).
-* **DEV.to (Forem API)** — the article text, title, tags, cover URL and canonical URL, sent with your API key. [Terms](https://dev.to/terms), [Privacy](https://dev.to/privacy).
+* **DEV.to (Forem API)** — the article text, title, tags, cover URL, canonical URL, series name and organization, sent with your API key. [Terms](https://dev.to/terms), [Privacy](https://dev.to/privacy).
 * **Hashnode (GraphQL API, gql-beta.hashnode.com)** — the article text, title, description, tags, cover URL and canonical URL, sent with your Personal Access Token. [Terms](https://hashnode.com/terms), [Privacy](https://hashnode.com/privacy-policy).
 * **daily.dev Public API** (api.daily.dev) — your profile and squads; the article text, title and cover URL, or a link to the post with a short comment, sent with your API token. [Terms](https://daily.dev/tos/), [Privacy](https://daily.dev/privacy/).
 
@@ -61,6 +61,12 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.19.0 =
+* DEV.to: publish as your profile or as an organization. Add organizations in Accounts, then choose in the post box or set `"account"` in the `dev.to` entry of `meta.json`. Without a choice articles go to the profile, as before.
+* DEV.to: a new article for an organization is saved as a draft first and published only when DEV.to confirms the organization.
+* DEV.to: a changed `account` or `series` in `meta.json` refreshes the imported package.
+* Bluesky: a package without a video is published as text with a link card and the cover image.
 
 = 0.18.0 =
 * Telegram: a reminder is sent when the date you set by hand for a manual platform comes (with "Send the Telegram reminder" switched on). It names the platform and what to post; platforms already published are left out.

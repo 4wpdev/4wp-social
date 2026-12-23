@@ -58,4 +58,26 @@ class BlueskyTest extends TestCase {
 	public function test_rkey_from_uri(): void {
 		$this->assertSame( '3lxyz', Bluesky_Client::rkey( 'at://did:plc:abc/app.bsky.feed.post/3lxyz' ) );
 	}
+
+	public function test_card_has_a_thumb_only_when_uploaded(): void {
+		$card = Bluesky_Adapter::card( 'https://4wp.dev/a/', 'T', " D\n", null );
+
+		$this->assertSame( 'app.bsky.embed.external', $card['$type'] );
+		$this->assertSame( array( 'uri' => 'https://4wp.dev/a/', 'title' => 'T', 'description' => 'D' ), $card['external'] );
+		$this->assertSame( array( 'x' => 1 ), Bluesky_Adapter::card( 'https://4wp.dev/a/', 'T', '', array( 'x' => 1 ) )['external']['thumb'] );
+	}
+
+	public function test_too_large_cover_gives_way_to_the_next_one(): void {
+		$dir   = sys_get_temp_dir() . '/forwp-bsky-' . uniqid();
+		mkdir( $dir );
+		file_put_contents( $dir . '/big.png', str_repeat( 'a', 1000001 ) );
+		file_put_contents( $dir . '/small.jpg', 'a' );
+
+		$this->assertSame( $dir . '/small.jpg', Bluesky_Adapter::thumb_path( array( '', $dir . '/big.png', $dir . '/small.jpg' ) ) );
+		$this->assertSame( '', Bluesky_Adapter::thumb_path( array( $dir . '/big.png', $dir . '/none.png' ) ) );
+
+		unlink( $dir . '/big.png' );
+		unlink( $dir . '/small.jpg' );
+		rmdir( $dir );
+	}
 }

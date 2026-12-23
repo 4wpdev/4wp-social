@@ -10,6 +10,7 @@ namespace ForWP\Social\Modules\Posting;
 use ForWP\Social\Contracts\Media_Source_Interface;
 use ForWP\Social\Core\Publish_Result;
 use ForWP\Social\Modules\Posting\Adapters\TikTok_Adapter;
+use ForWP\Social\Auth\DevTo_Account;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -183,6 +184,7 @@ final class Posting_Service {
 
 			$job_options = array_intersect_key( Post_Reader::sanitize( $options ), array( 'privacy' => true ) );
 			$job_options = self::with_tiktok( $job_options, $platform, TikTok_Adapter::sanitize_options( (array) ( $options['tiktok'] ?? array() ) ) );
+			$job_options = self::with_devto_account( $job_options, $platform, (string) ( $options['devto_account'] ?? '' ) );
 			$job_options = self::with_date( $job_options, isset( $dates[ $platform ] ) );
 			$job_id      = '' === $reason ? $this->jobs->create( $post_id, $platform, $run_at, Job_Repository::SOURCE_PACKAGE, $job_options ) : 0;
 
@@ -241,6 +243,11 @@ final class Posting_Service {
 		$tiktok = Job_Repository::options( $job )['tiktok'] ?? array();
 		if ( is_array( $tiktok ) && $tiktok ) {
 			$package = $package->with( array( 'tiktok' => $tiktok ) );
+		}
+		$account = (string) ( Job_Repository::options( $job )['devto_account'] ?? '' );
+		if ( '' !== $account ) {
+			// The profile chosen in the editor wins over meta.json.
+			$package = $package->with( array( 'entry' => array_merge( $package->entry(), array( 'account' => $account ) ) ) );
 		}
 
 		if ( ! $polling ) {
@@ -476,6 +483,23 @@ final class Posting_Service {
 	 */
 	private static function with_date( array $options, bool $dated ): array {
 		return $dated ? array_merge( $options, array( Job_Repository::DATED => 1 ) ) : $options;
+	}
+
+	/**
+	 * Add the DEV.to profile or organization chosen in the editor to a DEV.to job.
+	 *
+	 * @param array<string, mixed> $options  Job options.
+	 * @param string               $platform Platform key.
+	 * @param string               $account  Username.
+	 * @return array<string, mixed>
+	 */
+	private static function with_devto_account( array $options, string $platform, string $account ): array {
+		$account = DevTo_Account::username( $account );
+		if ( DevTo_Account::SLUG === $platform && '' !== $account ) {
+			$options['devto_account'] = $account;
+		}
+
+		return $options;
 	}
 
 	/**

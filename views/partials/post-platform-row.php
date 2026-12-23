@@ -13,6 +13,7 @@
  * @var string                                                    $forwp_social_blocked  Why the package cannot go there, '' = it can.
  */
 
+use ForWP\Social\Auth\DevTo_Account;
 use ForWP\Social\Modules\Posting\Job_Repository;
 use ForWP\Social\Modules\Posting\Platform_Icons;
 use ForWP\Social\Modules\Posting\Status_Column;
@@ -53,6 +54,26 @@ $forwp_social_label  = $forwp_social_adapter->get_label();
 		<?php if ( '' !== $forwp_social_again ) : ?>
 			<button type="button" class="button-link forwp-social-again" aria-pressed="false"<?php echo Job_Repository::PUBLISHED === $forwp_social_status ? '' : ' hidden'; ?>><?php echo esc_html( $forwp_social_again ); ?></button>
 		<?php endif; ?>
+	<?php endif; ?>
+	<?php
+	$forwp_social_orgs = DevTo_Account::SLUG === $forwp_social_key && $forwp_social_usable && '' === $forwp_social_blocked ? DevTo_Account::organizations() : array();
+	$forwp_social_want = DevTo_Account::SLUG === $forwp_social_key ? DevTo_Account::username( (string) ( $snapshot[ $forwp_social_key ]['entry']['account'] ?? '' ) ) : '';
+	if ( $forwp_social_orgs ) :
+		$forwp_social_own      = DevTo_Account::details()['account'];
+		$forwp_social_accounts = array( DevTo_Account::username( $forwp_social_own ) => $forwp_social_own );
+		foreach ( $forwp_social_orgs as $forwp_social_org ) {
+			$forwp_social_accounts[ DevTo_Account::username( $forwp_social_org['username'] ) ] = $forwp_social_org['name'] . ' (' . $forwp_social_org['username'] . ')';
+		}
+		if ( '' !== $forwp_social_want && ! isset( $forwp_social_accounts[ $forwp_social_want ] ) ) {
+			/* translators: %s: DEV.to username from meta.json. */
+			$forwp_social_accounts[ $forwp_social_want ] = sprintf( __( '%s (not added in Accounts)', '4wp-social' ), $forwp_social_want );
+		}
+		?>
+		<select data-field="devto_account" aria-label="<?php esc_attr_e( 'Publish on DEV.to as', '4wp-social' ); ?>" title="<?php esc_attr_e( 'Publish on DEV.to as', '4wp-social' ); ?>">
+			<?php foreach ( $forwp_social_accounts as $forwp_social_value => $forwp_social_name ) : ?>
+				<option value="<?php echo esc_attr( (string) $forwp_social_value ); ?>" <?php selected( $forwp_social_want, (string) $forwp_social_value ); ?>><?php echo esc_html( $forwp_social_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
 	<?php endif; ?>
 	<?php if ( $forwp_social_done || $forwp_social_usable ) : ?>
 		<div class="forwp-social-link" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>">

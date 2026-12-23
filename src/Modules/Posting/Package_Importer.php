@@ -78,6 +78,12 @@ final class Package_Importer {
 			// Snapshots made before the platform became an article platform have no text: import them again.
 			if ( Adapter_Registry::is_article( $platform ) ) {
 				$parts[ $platform . ':format' ] = 'article';
+				// These live only in meta.json: a change must refresh the snapshot. Absent keys keep old hashes valid.
+				foreach ( array( 'account', 'series' ) as $key ) {
+					if ( isset( $entry[ $key ] ) && '' !== (string) $entry[ $key ] ) {
+						$parts[ $platform . ':' . $key ] = (string) $entry[ $key ];
+					}
+				}
 			}
 		}
 

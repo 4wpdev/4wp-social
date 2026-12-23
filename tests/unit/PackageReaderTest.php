@@ -51,7 +51,8 @@ class PackageReaderTest extends TestCase {
 		$article = array( 'dev.to' => $api, 'bsky.app' => $api, 'facebook.com' => $api );
 
 		$this->assertSame( 'not_declared', Package_Reader::blocked_reason( 'threads.net', $article, 1 ) );
-		$this->assertSame( 'no_video', Package_Reader::blocked_reason( 'bsky.app', $article, 1 ) );
+		$this->assertSame( '', Package_Reader::blocked_reason( 'bsky.app', $article, 1 ) );
+		$this->assertSame( 'no_video', Package_Reader::blocked_reason( 'tiktok.com', array( 'tiktok.com' => $api ), 1 ) );
 		$this->assertSame( 'no_article', Package_Reader::blocked_reason( 'hashnode.com', $article, 1 ) );
 		$this->assertSame( '', Package_Reader::blocked_reason( 'facebook.com', $article, 1 ) );
 		$this->assertSame( '', Package_Reader::blocked_reason( 'dev.to', $article, 1 ) );

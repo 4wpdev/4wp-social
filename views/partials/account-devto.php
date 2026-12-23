@@ -87,6 +87,16 @@ $forwp_social_devto_state = static function ( int $step ) use ( $forwp_social_de
 						</dl>
 					</div>
 				</div>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="<?php echo esc_attr( DevTo_Account::ORGS_ACTION ); ?>" />
+					<?php wp_nonce_field( DevTo_Account::ORGS_ACTION ); ?>
+					<div class="forwp-social-field">
+						<label class="forwp-social-field__label" for="forwp-social-devto-orgs"><?php esc_html_e( 'Organizations', '4wp-social' ); ?></label>
+						<input type="text" id="forwp-social-devto-orgs" name="organizations" value="<?php echo esc_attr( implode( ', ', array_column( DevTo_Account::organizations(), 'username' ) ) ); ?>" placeholder="4wpdev" />
+						<p class="forwp-social-field__help"><?php esc_html_e( 'Usernames from dev.to/{username}, separated by commas. You must be a member. Then choose the profile or an organization in the post box, or set "account" in meta.json. Without a choice articles go to the profile.', '4wp-social' ); ?></p>
+					</div>
+					<?php submit_button( __( 'Save organizations', '4wp-social' ), 'secondary', 'submit', false ); ?>
+				</form>
 				<div class="forwp-social-actions">
 					<a class="button" href="<?php echo esc_url( DevTo_Account::action_url( DevTo_Account::TEST_ACTION ) ); ?>"><?php esc_html_e( 'Test connection', '4wp-social' ); ?></a>
 					<a class="button-link-delete" href="<?php echo esc_url( DevTo_Account::action_url( DevTo_Account::DISCONNECT_ACTION ) ); ?>"><?php esc_html_e( 'Disconnect', '4wp-social' ); ?></a>

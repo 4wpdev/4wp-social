@@ -43,6 +43,19 @@ final class DevTo_Client {
 	}
 
 	/**
+	 * Public data of an organization.
+	 *
+	 * @param string $username Organization username (dev.to/{username}).
+	 * @return array<string, mixed>|WP_Error
+	 */
+	public function organization( string $username ) {
+		return $this->expect(
+			Http::request( 'GET', self::BASE . '/organizations/' . rawurlencode( $username ), array( 'headers' => $this->headers() ) ),
+			__( 'DEV.to did not return the organization.', '4wp-social' )
+		);
+	}
+
+	/**
 	 * @param array<string, mixed> $article Article fields.
 	 * @return array<string, mixed>|WP_Error
 	 */

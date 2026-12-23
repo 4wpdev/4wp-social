@@ -7,9 +7,11 @@
 
 namespace ForWP\Social\Tests;
 
+use ForWP\Social\Auth\DevTo_Account;
 use ForWP\Social\Core\Media_Package;
 use ForWP\Social\Modules\Posting\Adapters\DevTo_Adapter;
 use ForWP\Social\Modules\Posting\Article_Parser;
+use ForWP\Social\Modules\Posting\Package_Importer;
 use PHPUnit\Framework\TestCase;
 use WP_Error;
 
@@ -83,5 +85,49 @@ class DevToTest extends TestCase {
 		$this->assertTrue( DevTo_Adapter::is_retryable( new WP_Error( 'x', 'x', array( 'status' => 503 ) ) ) );
 		$this->assertFalse( DevTo_Adapter::is_retryable( new WP_Error( 'x', 'x', array( 'status' => 422 ) ) ) );
 		$this->assertFalse( DevTo_Adapter::is_retryable( new WP_Error( 'http_request_failed', 'timeout' ) ) );
+	}
+
+	public function test_series_and_organization_go_to_the_payload(): void {
+		$package = new Media_Package( array( 'article' => array( 'series' => 'WordPress Abilities API' ) ) );
+
+		$this->assertSame( 'WordPress Abilities API', DevTo_Adapter::payload( $package )['series'] );
+		$this->assertArrayNotHasKey( 'organization_id', DevTo_Adapter::payload( $package ) );
+		$this->assertSame( 14978, DevTo_Adapter::payload( $package, 14978 )['organization_id'] );
+	}
+
+	public function test_account_is_the_profile_an_added_organization_or_an_error(): void {
+		$org = array(
+			'id'       => 14978,
+			'username' => '4wpdev',
+			'name'     => '4WP.dev',
+		);
+
+		$this->assertNull( DevTo_Account::find_organization( '', 'adovgun', array( $org ) ) );
+		$this->assertNull( DevTo_Account::find_organization( '@Adovgun', 'adovgun', array( $org ) ) );
+		$this->assertSame( $org, DevTo_Account::find_organization( 'https://dev.to/4wpdev', 'adovgun', array( $org ) ) );
+		$this->assertInstanceOf( WP_Error::class, DevTo_Account::find_organization( '4wpdev', 'adovgun', array() ) );
+	}
+
+	public function test_article_left_in_the_profile_is_noticed(): void {
+		$org = array(
+			'id'       => 14978,
+			'username' => '4wpdev',
+			'name'     => '4WP.dev',
+		);
+
+		$this->assertTrue( DevTo_Adapter::in_organization( array( 'organization' => array( 'username' => '4wpdev' ) ), $org ) );
+		$this->assertFalse( DevTo_Adapter::in_organization( array( 'id' => 1 ), $org ) );
+	}
+
+	public function test_account_and_series_change_the_package_hash_only_when_set(): void {
+		$entry = array(
+			'mode' => 'api',
+			'file' => 'dev.to.md',
+		);
+		$hash  = static fn( array $extra ): string => Package_Importer::hash( array( 'platforms' => array( 'dev.to' => array_merge( $entry, $extra ) ) ), array( 'dev.to.md' => 10 ) );
+
+		$this->assertSame( $hash( array() ), $hash( array( 'series' => '' ) ) );
+		$this->assertNotSame( $hash( array() ), $hash( array( 'series' => 'WordPress Abilities API' ) ) );
+		$this->assertNotSame( $hash( array( 'account' => 'adovgun' ) ), $hash( array( 'account' => '4wpdev' ) ) );
 	}
 }
