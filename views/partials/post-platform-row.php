@@ -17,6 +17,7 @@ use ForWP\Social\Auth\DevTo_Account;
 use ForWP\Social\Modules\Posting\Job_Repository;
 use ForWP\Social\Modules\Posting\Platform_Icons;
 use ForWP\Social\Modules\Posting\Status_Column;
+use ForWP\Social\Modules\Posting\Status_Index;
 use ForWP\Social\Rest\Rest_Jobs;
 
 defined( 'ABSPATH' ) || exit;
@@ -30,6 +31,12 @@ $forwp_social_active = in_array( $forwp_social_status, array( Job_Repository::QU
 $forwp_social_status = $forwp_social_done && ! $forwp_social_active ? Job_Repository::PUBLISHED : $forwp_social_status;
 $forwp_social_queue  = Job_Repository::QUEUED === $forwp_social_status ? $forwp_social_job : null;
 $forwp_social_label  = $forwp_social_adapter->get_label();
+// Date in the field: the queued job, else the plan of this platform (meta.json "scheduled_for").
+$forwp_social_plan = Status_Index::get( (int) $post->ID )[ $forwp_social_key ] ?? array();
+$forwp_social_when = $forwp_social_queue ? Rest_Jobs::local_input( (string) $forwp_social_queue->run_at ) : '';
+if ( '' === $forwp_social_when && Status_Index::PLANNED === ( $forwp_social_plan['status'] ?? '' ) && (int) strtotime( (string) ( $forwp_social_plan['run_at'] ?? '' ) ) > time() ) {
+	$forwp_social_when = (string) wp_date( 'Y-m-d\TH:i', (int) strtotime( (string) $forwp_social_plan['run_at'] ) );
+}
 ?>
 <li class="forwp-social-row" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>" data-usable="<?php echo $forwp_social_usable ? '1' : '0'; ?>" data-done="<?php echo $forwp_social_done ? '1' : '0'; ?>" data-blocked="<?php echo '' !== $forwp_social_blocked ? '1' : '0'; ?>">
 	<label>
@@ -50,7 +57,7 @@ $forwp_social_label  = $forwp_social_adapter->get_label();
 		<small class="forwp-social-note"<?php echo $forwp_social_done || $forwp_social_active ? ' hidden' : ''; ?>><?php echo esc_html( $forwp_social_blocked ); ?></small>
 	<?php endif; ?>
 	<?php if ( $forwp_social_usable ) : ?>
-		<input type="datetime-local" class="forwp-social-when" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>" data-job-id="<?php echo esc_attr( $forwp_social_queue ? (string) $forwp_social_queue->id : '' ); ?>" value="<?php echo esc_attr( $forwp_social_queue ? Rest_Jobs::local_input( (string) $forwp_social_queue->run_at ) : '' ); ?>" title="<?php esc_attr_e( 'Publish date on this platform (empty: as soon as possible)', '4wp-social' ); ?>" aria-label="<?php /* translators: %s: platform name. */ echo esc_attr( sprintf( __( 'Publish date on %s', '4wp-social' ), $forwp_social_label ) ); ?>"<?php echo Job_Repository::PUBLISHED === $forwp_social_status || Job_Repository::PROCESSING === $forwp_social_status || ( '' !== $forwp_social_blocked && ! $forwp_social_active ) ? ' hidden' : ''; ?> />
+		<input type="datetime-local" class="forwp-social-when" data-platform="<?php echo esc_attr( $forwp_social_key ); ?>" data-job-id="<?php echo esc_attr( $forwp_social_queue ? (string) $forwp_social_queue->id : '' ); ?>" value="<?php echo esc_attr( $forwp_social_when ); ?>" title="<?php esc_attr_e( 'Publish date on this platform (empty: as soon as possible)', '4wp-social' ); ?>" aria-label="<?php /* translators: %s: platform name. */ echo esc_attr( sprintf( __( 'Publish date on %s', '4wp-social' ), $forwp_social_label ) ); ?>"<?php echo Job_Repository::PUBLISHED === $forwp_social_status || Job_Repository::PROCESSING === $forwp_social_status || ( '' !== $forwp_social_blocked && ! $forwp_social_active ) ? ' hidden' : ''; ?> />
 		<?php if ( '' !== $forwp_social_again ) : ?>
 			<button type="button" class="button-link forwp-social-again" aria-pressed="false"<?php echo Job_Repository::PUBLISHED === $forwp_social_status ? '' : ' hidden'; ?>><?php echo esc_html( $forwp_social_again ); ?></button>
 		<?php endif; ?>

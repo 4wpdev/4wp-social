@@ -149,3 +149,7 @@ function esc_html( $text ) {
 function esc_url( $url ) {
 	return (string) $url;
 }
+
+function wp_timezone() {
+	return new DateTimeZone( 'UTC' );
+}

@@ -133,6 +133,25 @@ final class Package_Reader implements Media_Source_Interface {
 	}
 
 	/**
+	 * Date of one platform from meta.json: "scheduled_for", site time zone. A date without time means 09:00.
+	 *
+	 * @param array<string, mixed> $entry meta.json entry of the platform.
+	 * @return int Unix time, 0 = no date or not a date.
+	 */
+	public static function scheduled_time( array $entry ): int {
+		$value = $entry['scheduled_for'] ?? '';
+		$value = is_string( $value ) ? trim( $value ) : '';
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}.*)?$/', $value ) ) {
+			return 0;
+		}
+		try {
+			return ( new \DateTimeImmutable( 10 === strlen( $value ) ? $value . ' 09:00' : $value, wp_timezone() ) )->getTimestamp();
+		} catch ( \Exception $e ) {
+			return 0;
+		}
+	}
+
+	/**
 	 * Seconds to wait after publishing the original (meta.json republish.* wins over settings).
 	 *
 	 * @param array<string, mixed> $package  meta.json data.

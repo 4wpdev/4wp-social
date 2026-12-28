@@ -79,14 +79,20 @@ $forwp_social_actions = Admin_Menu::actions();
 		<div class="forwp-social-field">
 			<label class="forwp-social-field__label" for="forwp-social-manual-delay"><?php esc_html_e( 'Telegram reminder for manual platforms: delay after the post goes live (minutes)', '4wp-social' ); ?></label>
 			<input type="number" min="0" max="10080" id="forwp-social-manual-delay" name="forwp_social_settings[manual_delay_minutes]" value="<?php echo esc_attr( (string) $settings['manual_delay_minutes'] ); ?>" />
-			<p class="forwp-social-field__help"><?php esc_html_e( 'It sets only the reminder. A platform waits for manual posting from the date you set in the editor. meta.json "republish" overrides the delay per package.', '4wp-social' ); ?></p>
+			<p class="forwp-social-field__help"><?php esc_html_e( 'It sets only the reminder. A platform waits for manual posting from its date: set in the editor, or "scheduled_for" in meta.json. Platforms with a later date are reminded on that date. meta.json "republish" overrides the delay per package.', '4wp-social' ); ?></p>
+		</div>
+
+		<div class="forwp-social-field">
+			<label class="forwp-social-field__label" for="forwp-social-manual-repeat"><?php esc_html_e( 'Repeat the Telegram reminder every (hours)', '4wp-social' ); ?></label>
+			<input type="number" min="0" max="168" id="forwp-social-manual-repeat" name="forwp_social_settings[manual_repeat_hours]" value="<?php echo esc_attr( (string) ( $settings['manual_repeat_hours'] ?? 8 ) ); ?>" />
+			<p class="forwp-social-field__help"><?php esc_html_e( 'Until every manual platform of the material is marked as published (link added in the editor or with the extension) or cancelled there. 0 = remind once.', '4wp-social' ); ?></p>
 		</div>
 
 		<label class="forwp-social-toggle-row">
 			<input type="checkbox" name="forwp_social_settings[manual_notify]" value="1" <?php checked( ! empty( $settings['manual_notify'] ) ); ?> />
 			<span>
 				<strong><?php esc_html_e( 'Send the Telegram reminder for manual platforms', '4wp-social' ); ?></strong><br />
-				<span class="forwp-social-muted"><?php esc_html_e( 'Uses the Telegram channel of 4WP Booking. Keep it off while 4WP SEO Helper still sends its own reminder.', '4wp-social' ); ?></span>
+				<span class="forwp-social-muted"><?php esc_html_e( 'Uses the Telegram channel of 4WP Booking. One message per date: the material and the platforms waiting for you. Sent only from the production site.', '4wp-social' ); ?></span>
 			</span>
 		</label>
 

@@ -556,6 +556,42 @@
 		} );
 	} );
 
+	// "Cancel" / "Restore" of one manual platform, "Cancel all" outside a row. The box is rebuilt on reload only.
+	$( document ).on( 'click', '.forwp-social-cancel', function ( e ) {
+		e.preventDefault();
+		var $btn = $( this );
+		var $box = $btn.closest( '.forwp-social-manual-box' );
+		var $row = $btn.closest( '[data-platform]' );
+		var restore = '1' === String( $btn.attr( 'data-restore' ) || '' );
+		$btn.prop( 'disabled', true );
+		wp.apiFetch( {
+			path: '/forwp-social/v1/plan/cancel',
+			method: 'POST',
+			data: {
+				post_id: parseInt( $box.data( 'post-id' ), 10 ),
+				platform: $row.length ? String( $row.data( 'platform' ) ) : '',
+				restore: restore,
+			},
+		} ).then( function ( index ) {
+			$btn.prop( 'disabled', false );
+			$box.find( 'li[data-platform]' ).each( function () {
+				var $one = $( this );
+				var status = ( ( index || {} )[ String( $one.data( 'platform' ) ) ] || {} ).status || '';
+				var off = 'cancelled' === status;
+				if ( ! status || 'published' === status ) {
+					return;
+				}
+				$one.find( '.forwp-social-status' ).attr( 'data-status', status ).text( ( i18n.statuses || {} )[ status ] || status );
+				$one.find( '.forwp-social-plan-when, .forwp-social-mark-form' ).prop( 'hidden', off );
+				$one.find( '.forwp-social-cancel' ).attr( 'data-restore', off ? '1' : '' ).text( off ? i18n.restore : i18n.cancel );
+			} );
+			$box.find( '.forwp-social-manual-msg' ).text( restore ? i18n.restored : i18n.cancelled );
+		} ).catch( function ( err ) {
+			$btn.prop( 'disabled', false );
+			$box.find( '.forwp-social-manual-msg' ).text( ( err && err.message ) || i18n.failed );
+		} );
+	} );
+
 	$( document ).on( 'click', '.forwp-social-notify', function ( e ) {
 		e.preventDefault();
 		var $btn = $( this );

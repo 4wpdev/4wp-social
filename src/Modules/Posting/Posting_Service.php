@@ -169,7 +169,9 @@ final class Posting_Service {
 		foreach ( $keys as $platform ) {
 			$entry  = $package['platforms'][ $platform ] ?? null;
 			$repeat = $force || in_array( $platform, $again, true );
-			$run_at = self::not_before_publish( $post_id, $dates[ $platform ] ?? $due );
+			// Auto-queue: the date of the platform in meta.json wins over the common delay. The button sends its own dates.
+			$own    = $delayed && is_array( $entry ) ? Package_Reader::scheduled_time( $entry ) : 0;
+			$run_at = self::not_before_publish( $post_id, $dates[ $platform ] ?? max( $due, $own ) );
 			$reason = '';
 
 			if ( ! Adapter_Registry::get( $platform ) ) {

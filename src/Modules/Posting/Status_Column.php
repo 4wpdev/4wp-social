@@ -115,6 +115,7 @@ final class Status_Column {
 			Job_Repository::PROCESSING   => array( 'dashicons-hourglass', 'planned' ),
 			Job_Repository::FAILED       => array( 'dashicons-warning', 'failed' ),
 			Status_Index::MANUAL_PENDING => array( 'dashicons-marker', 'waiting' ),
+			Status_Index::CANCELLED      => array( 'dashicons-dismiss', 'site' ),
 			'publish'                    => array( 'dashicons-plus-alt2', 'site' ),
 			'update'                     => array( 'dashicons-update', 'site' ),
 		);
@@ -136,6 +137,7 @@ final class Status_Column {
 			Job_Repository::PROCESSING   => __( 'processing', '4wp-social' ),
 			Job_Repository::FAILED       => __( 'failed', '4wp-social' ),
 			Status_Index::MANUAL_PENDING => __( 'waiting for manual posting', '4wp-social' ),
+			Status_Index::CANCELLED      => __( 'cancelled', '4wp-social' ),
 		);
 
 		return $labels[ $status ] ?? $status;

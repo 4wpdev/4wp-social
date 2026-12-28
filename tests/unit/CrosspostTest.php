@@ -84,6 +84,84 @@ class CrosspostTest extends TestCase {
 		$this->assertFalse( Manual_Flow::is_due( array(), 0 ) );
 	}
 
+	public function test_scheduled_for_of_meta_json(): void {
+		$this->assertSame( 0, Package_Reader::scheduled_time( array() ) );
+		$this->assertSame( 0, Package_Reader::scheduled_time( array( 'scheduled_for' => null ) ) );
+		$this->assertSame( 0, Package_Reader::scheduled_time( array( 'scheduled_for' => 'tomorrow' ) ) );
+		$this->assertSame( 0, Package_Reader::scheduled_time( array( 'scheduled_for' => '2027-99-99' ) ) );
+		$day = Package_Reader::scheduled_time( array( 'scheduled_for' => '2027-01-20' ) );
+		$this->assertSame( $day, Package_Reader::scheduled_time( array( 'scheduled_for' => '2027-01-20T09:00' ) ) );
+		$this->assertSame( strtotime( '2027-01-20T09:00:00+00:00' ), Package_Reader::scheduled_time( array( 'scheduled_for' => '2027-01-20T09:00:00Z' ) ) );
+	}
+
+	public function test_package_date_fills_the_plan_of_both_modes(): void {
+		$at    = Package_Reader::scheduled_time( array( 'scheduled_for' => '2027-01-20' ) );
+		$entry = array( 'status' => 'ready', 'scheduled_for' => '2027-01-20' );
+		$index = $this->merge( array( 'x.com' => $entry, 'dev.to' => $entry ) );
+		$this->assertSame( gmdate( 'c', $at ), $index['x.com']['run_at'] );
+		$this->assertSame( 'planned', $index['x.com']['status'] );
+		$this->assertSame( gmdate( 'c', $at ), $index['dev.to']['run_at'] );
+		$this->assertSame( array( $at ), Manual_Flow::package_dates( $index, self::NOW ) );
+		$this->assertSame( array(), Manual_Flow::waiting( $index, self::NOW ) );
+		$this->assertSame( array( 'x.com' ), Manual_Flow::waiting( $index, $at ) );
+
+		// The date moves with meta.json and goes away with it.
+		$moved = $this->merge( array( 'x.com' => array_merge( $entry, array( 'scheduled_for' => '2027-01-21' ) ) ), $index );
+		$this->assertSame( gmdate( 'c', $at + 86400 ), $moved['x.com']['run_at'] );
+		$gone = $this->merge( array( 'x.com' => array( 'status' => 'ready' ) ), $index );
+		$this->assertSame( '', $gone['x.com']['run_at'] );
+
+		// Never before the post itself.
+		$late = $this->merge( array( 'x.com' => $entry ), array(), array( 'live_at' => $at + 3600 ) );
+		$this->assertSame( gmdate( 'c', $at + 3600 ), $late['x.com']['run_at'] );
+	}
+
+	public function test_repeat_only_for_reminded_and_unpublished(): void {
+		$entry = array( 'mode' => 'manual', 'status' => 'manual_pending', 'run_at' => gmdate( 'c', self::NOW - 60 ), 'remind' => '1' );
+		$index = array(
+			'x.com'        => $entry,
+			'linkedin.com' => array_merge( $entry, array( 'status' => 'published' ) ),
+			'medium.com'   => array_merge( $entry, array( 'remind' => '' ) ),
+			'github.io'    => array_merge( $entry, array( 'run_at' => gmdate( 'c', self::NOW + 60 ) ) ),
+		);
+		$this->assertSame( array( 'x.com' ), Manual_Flow::waiting( Manual_Flow::reminded( $index ), self::NOW ) );
+
+		// The mark survives a sync with meta.json.
+		$synced = $this->merge( array( 'x.com' => array( 'scheduled_for' => gmdate( 'Y-m-d\TH:i:sP', self::NOW - 60 ) ) ), array( 'x.com' => $entry ) );
+		$this->assertSame( array( 'x.com' ), Manual_Flow::waiting( Manual_Flow::reminded( $synced ), self::NOW ) );
+	}
+
+	public function test_cancel_stops_reminders_until_restored(): void {
+		$entry = array( 'mode' => 'manual', 'status' => 'manual_pending', 'run_at' => gmdate( 'c', self::NOW - 60 ), 'remind' => '1' );
+		$index = Status_Index::cancel( array( 'x.com' => $entry, 'medium.com' => $entry, 'linkedin.com' => array_merge( $entry, array( 'status' => 'published' ) ), 'dev.to' => array( 'mode' => 'api', 'status' => 'planned' ) ), 'x.com' );
+		$this->assertSame( array( 'medium.com' ), Manual_Flow::waiting( $index, self::NOW ) );
+
+		$index = Status_Index::cancel( $index );
+		$this->assertSame( array(), Manual_Flow::waiting( $index, self::NOW ) );
+		$this->assertSame( array( 'cancelled', 'cancelled', 'published', 'planned' ), array_column( $index, 'status' ) );
+		$this->assertSame( '', Calendar::event_time( $index['x.com'] ) );
+
+		// A sync keeps the decision; a publication still wins over it.
+		$declared = array( 'x.com' => array( 'scheduled_for' => '2027-01-20T10:00+02:00' ) );
+		$synced   = $this->merge( $declared, $index );
+		$this->assertSame( 'cancelled', $synced['x.com']['status'] );
+		$this->assertSame( 'published', $this->merge( array( 'x.com' => array( 'status' => 'posted' ) ), $index )['x.com']['status'] );
+
+		$back = $this->merge( $declared, Status_Index::cancel( $synced, 'x.com', true ) );
+		$this->assertSame( 'planned', $back['x.com']['status'] );
+		$this->assertNotSame( '', $back['x.com']['run_at'] );
+	}
+
+	public function test_date_by_hand_wins_over_the_package(): void {
+		$hand  = gmdate( 'c', self::NOW + 60 );
+		$index = $this->merge(
+			array( 'x.com' => array( 'scheduled_for' => '2027-01-20' ) ),
+			array( 'x.com' => array( 'status' => 'planned', 'run_at' => $hand, 'run_at_fixed' => '1' ) )
+		);
+		$this->assertSame( $hand, $index['x.com']['run_at'] );
+		$this->assertSame( array(), Manual_Flow::package_dates( $index, self::NOW ) );
+	}
+
 	public function test_plan_remembers_the_format(): void {
 		$index = $this->merge( array( 'x.com' => array( 'format' => 'article-full' ) ) );
 		$this->assertSame( 'article-full', $index['x.com']['format'] );

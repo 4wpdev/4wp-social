@@ -41,7 +41,9 @@ final class Settings {
 			'approval'         => 'auto',
 			'delay_minutes'    => 0,
 			'manual_delay_minutes' => 1440,
-			// Off while 4WP SEO Helper still sends its own reminder: two plugins, two messages.
+			// Remind again until the platform is marked as published, 0 = once.
+			'manual_repeat_hours'  => 8,
+			// Off by default: needs the Telegram channel of 4WP Booking.
 			'manual_notify'    => false,
 			'default_privacy'  => 'public',
 			'caption_language' => 'en',
@@ -140,6 +142,7 @@ final class Settings {
 				'approval'         => $approval,
 				'delay_minutes'    => max( 0, min( 10080, (int) ( $input['delay_minutes'] ?? 0 ) ) ),
 				'manual_delay_minutes' => max( 0, min( 10080, (int) ( $input['manual_delay_minutes'] ?? $current['manual_delay_minutes'] ) ) ),
+				'manual_repeat_hours'  => max( 0, min( 168, (int) ( $input['manual_repeat_hours'] ?? ( $current['manual_repeat_hours'] ?? 8 ) ) ) ),
 				'manual_notify'    => ! empty( $input['manual_notify'] ),
 				'default_privacy'  => $privacy,
 				'caption_language' => '' !== $language ? $language : 'en',

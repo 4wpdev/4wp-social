@@ -249,7 +249,7 @@ final class Post_Metabox {
 		$js  = FORWP_SOCIAL_PATH . 'assets/post-metabox.js';
 		wp_enqueue_style( 'forwp-social-admin', FORWP_SOCIAL_URL . 'assets/admin.css', array(), is_readable( $css ) ? (string) filemtime( $css ) : FORWP_SOCIAL_VERSION );
 		wp_enqueue_script( 'forwp-social-metabox', FORWP_SOCIAL_URL . 'assets/post-metabox.js', array( 'wp-api-fetch', 'jquery' ), is_readable( $js ) ? (string) filemtime( $js ) : FORWP_SOCIAL_VERSION, true );
-		$states = array( Job_Repository::QUEUED, Job_Repository::PROCESSING, Job_Repository::PUBLISHED, Job_Repository::FAILED );
+		$states = array( Job_Repository::QUEUED, Job_Repository::PROCESSING, Job_Repository::PUBLISHED, Job_Repository::FAILED, Status_Index::PLANNED, Status_Index::MANUAL_PENDING, Status_Index::CANCELLED );
 		wp_localize_script(
 			'forwp-social-metabox',
 			'forwpSocialMetabox',
@@ -271,6 +271,10 @@ final class Post_Metabox {
 					'markedDone'  => __( 'published', '4wp-social' ),
 					'notifySent'  => __( 'Reminder sent.', '4wp-social' ),
 					'dateSaved'   => __( 'Date saved.', '4wp-social' ),
+					'cancel'      => __( 'Cancel', '4wp-social' ),
+					'restore'     => __( 'Restore', '4wp-social' ),
+					'cancelled'   => __( 'Cancelled: no more reminders.', '4wp-social' ),
+					'restored'    => __( 'Restored.', '4wp-social' ),
 				),
 				'tiktok' => array(
 					'privacy'      => array(

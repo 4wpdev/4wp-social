@@ -20,6 +20,8 @@ final class Status_Index {
 
 	public const PLANNED        = 'planned';
 	public const MANUAL_PENDING = 'manual_pending';
+	/** Cancelled by a person: no reminders, meta.json syncs keep it. */
+	public const CANCELLED      = 'cancelled';
 
 	public const MODE_API    = 'api';
 	public const MODE_MANUAL = 'manual';
@@ -81,6 +83,35 @@ final class Status_Index {
 		$index = self::get( $post_id );
 		unset( $index[ $platform ] );
 		update_post_meta( $post_id, self::META, $index );
+	}
+
+	/**
+	 * Cancel manual platforms that are not published yet, or bring cancelled ones back. Pure.
+	 *
+	 * @param array<string, array<string, string>> $index    Index.
+	 * @param string                               $platform Platform key, '' = all manual platforms.
+	 * @param bool                                 $restore  Bring back.
+	 * @return array<string, array<string, string>>
+	 */
+	public static function cancel( array $index, string $platform = '', bool $restore = false ): array {
+		foreach ( $index as $key => $entry ) {
+			if ( ( '' !== $platform && $platform !== (string) $key ) || self::MODE_MANUAL !== ( $entry['mode'] ?? '' ) ) {
+				continue;
+			}
+			if ( $restore ? self::CANCELLED === ( $entry['status'] ?? '' ) : self::is_plan( $entry ) ) {
+				$index[ $key ] = self::merge_entry(
+					$entry,
+					array(
+						'status'       => $restore ? self::PLANNED : self::CANCELLED,
+						'run_at'       => '',
+						'run_at_fixed' => '',
+						'remind'       => '',
+					)
+				);
+			}
+		}
+
+		return $index;
 	}
 
 	/**
@@ -223,9 +254,16 @@ final class Status_Index {
 		$live_at = (int) ( $context['live_at'] ?? 0 );
 		$manual  = self::MODE_MANUAL === $mode;
 		$fixed   = '1' === (string) ( $known['run_at_fixed'] ?? '' ) && '' !== (string) ( $known['run_at'] ?? '' );
-		// A manual platform has only the date set by hand (ADR 0018); the API queue goes after the post date + delay.
-		$due     = $fixed ? (int) strtotime( (string) $known['run_at'] ) : ( ! $manual && $live_at > 0 ? $live_at + (int) ( $context['api_delay'] ?? 0 ) : 0 );
-		$auto    = $fixed || ! empty( $context['auto_publish'] );
+		$planned = Package_Reader::scheduled_time( $entry );
+		// By hand > "scheduled_for" of meta.json (never before the post date) > API platforms: post date + delay (ADR 0018, 0027).
+		if ( $fixed ) {
+			$due = (int) strtotime( (string) $known['run_at'] );
+		} elseif ( $planned > 0 ) {
+			$due = max( $planned, $live_at );
+		} else {
+			$due = ! $manual && $live_at > 0 ? $live_at + (int) ( $context['api_delay'] ?? 0 ) : 0;
+		}
+		$auto    = $fixed || $planned > 0 || ! empty( $context['auto_publish'] );
 		$pending = $manual && $due > 0 && $due <= (int) ( $context['now'] ?? time() );
 
 		return array_merge(
@@ -269,7 +307,9 @@ final class Status_Index {
 			return false;
 		}
 
-		update_post_meta( $post_id, self::META, self::merge_package( self::get( $post_id ), $package, Platform_Registry::all( false ), self::context( $post_id, $package ) ) );
+		$index = self::merge_package( self::get( $post_id ), $package, Platform_Registry::all( false ), self::context( $post_id, $package ) );
+		update_post_meta( $post_id, self::META, $index );
+		Manual_Flow::schedule_reminders( $post_id, $index );
 
 		return true;
 	}

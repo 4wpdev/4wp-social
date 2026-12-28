@@ -50,7 +50,7 @@ final class Calendar {
 			return (string) ( $entry['run_at'] ?? '' );
 		}
 
-		return (string) ( $entry['updated_at'] ?? '' );
+		return Status_Index::CANCELLED === $status ? '' : (string) ( $entry['updated_at'] ?? '' );
 	}
 
 	/**

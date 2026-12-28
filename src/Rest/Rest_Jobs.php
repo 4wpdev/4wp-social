@@ -130,6 +130,29 @@ final class Rest_Jobs {
 		);
 		register_rest_route(
 			Rest_Oauth::NAMESPACE_V1,
+			'/plan/cancel',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( self::class, 'cancel' ),
+				'permission_callback' => array( self::class, 'can_publish' ),
+				'args'                => array(
+					'post_id'  => array(
+						'type'     => 'integer',
+						'required' => true,
+					),
+					'platform' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'restore'  => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			Rest_Oauth::NAMESPACE_V1,
 			'/jobs/(?P<id>\d+)/retry',
 			array(
 				'methods'             => 'POST',
@@ -252,6 +275,22 @@ final class Rest_Jobs {
 		}
 
 		return new WP_REST_Response( Status_Index::get( $post_id )[ $platform ] ?? array() );
+	}
+
+	/**
+	 * Cancel manual platforms of a post (no more reminders) or bring them back. Empty platform = all of them.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public static function cancel( WP_REST_Request $request ): WP_REST_Response {
+		$post_id = (int) $request['post_id'];
+		update_post_meta( $post_id, Status_Index::META, Status_Index::cancel( Status_Index::get( $post_id ), sanitize_text_field( (string) $request['platform'] ), (bool) $request['restore'] ) );
+		if ( $request['restore'] ) {
+			// The date comes back from meta.json.
+			Status_Index::sync_package( $post_id );
+		}
+
+		return new WP_REST_Response( Status_Index::get( $post_id ) );
 	}
 
 	/**

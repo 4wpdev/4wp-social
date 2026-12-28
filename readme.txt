@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.19.0
+Stable tag: 0.20.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,14 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.20.0 =
+* Dates from the package: `"scheduled_for"` of a platform in `meta.json` fills the date in the editor boxes and in the calendar. A date without time means 09:00 site time. A date set by hand always wins.
+* Platforms with an API still wait for the button: the date is ready in the field, the button schedules it. Only with auto-queue switched on do they go out on that date by themselves.
+* Telegram: manual platforms with the same date come in one message; the reminder after publication skips platforms with a later date.
+* Telegram: the reminder is repeated every 8 hours until the platform is marked as published or cancelled. Cancel, Cancel all and Restore are in the 4WP Social Manual box, the message links to it. The interval is in the settings, 0 = once.
+* New manual platform: GitHub Pages (`github.io`).
+* Automatic reminders are sent only from the production site, so a local copy of the database stays silent.
 
 = 0.19.0 =
 * DEV.to: publish as your profile or as an organization. Add organizations in Accounts, then choose in the post box or set `"account"` in the `dev.to` entry of `meta.json`. Without a choice articles go to the profile, as before.

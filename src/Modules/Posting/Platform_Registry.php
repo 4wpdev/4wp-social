@@ -45,6 +45,7 @@ final class Platform_Registry {
 			array( 'tenor.com', 'Tenor', '', 'https://tenor.com/gif-maker', true ),
 			array( 'mastodon.social', 'Mastodon', 'mastodon.social', 'https://mastodon.social/publish', false ),
 			array( 'dailymotion.com', 'Dailymotion', 'dailymotion.com', 'https://www.dailymotion.com/partner/', false ),
+			array( 'github.io', 'GitHub Pages', '', 'https://github.com/', true ),
 		);
 
 		$out = array();
@@ -69,7 +70,7 @@ final class Platform_Registry {
 	/**
 	 * Platforms added after a site saved its list (shown once, disabled; the user can delete them).
 	 */
-	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com', 'tenor.com', 'mastodon.social', 'dailymotion.com' );
+	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com', 'tenor.com', 'mastodon.social', 'dailymotion.com', 'github.io' );
 
 	/**
 	 * Add new default platforms to a saved list, once per key.
