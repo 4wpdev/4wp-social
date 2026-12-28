@@ -13,6 +13,7 @@ use ForWP\Social\Auth\DevTo_Account;
 use ForWP\Social\Auth\Giphy_Account;
 use ForWP\Social\Auth\DailyDev_Account;
 use ForWP\Social\Auth\Dailymotion_Account;
+use ForWP\Social\Auth\GitHub_Pages_Account;
 use ForWP\Social\Auth\Hashnode_Account;
 use ForWP\Social\Auth\Mastodon_Account;
 use ForWP\Social\Auth\OAuth_Controller;
@@ -69,6 +70,7 @@ final class Plugin {
 		Bluesky_Account::boot();
 		DevTo_Account::boot();
 		Hashnode_Account::boot();
+		GitHub_Pages_Account::boot();
 		DailyDev_Account::boot();
 		Giphy_Account::boot();
 		Mastodon_Account::boot();

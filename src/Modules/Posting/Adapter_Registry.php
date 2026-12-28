@@ -18,6 +18,7 @@ use ForWP\Social\Modules\Posting\Adapters\DevTo_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Dailymotion_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Giphy_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Facebook_Reels_Adapter;
+use ForWP\Social\Modules\Posting\Adapters\GitHub_Pages_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Hashnode_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Instagram_Reels_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Mastodon_Adapter;
@@ -72,6 +73,7 @@ final class Adapter_Registry {
 			Bluesky_Adapter::SLUG         => new Bluesky_Adapter(),
 			DevTo_Adapter::SLUG           => new DevTo_Adapter(),
 			Hashnode_Adapter::SLUG        => new Hashnode_Adapter(),
+			GitHub_Pages_Adapter::SLUG    => new GitHub_Pages_Adapter(),
 			DailyDev_Adapter::SLUG        => new DailyDev_Adapter(),
 			Facebook_Reels_Adapter::SLUG  => new Facebook_Reels_Adapter(),
 			Instagram_Reels_Adapter::SLUG => new Instagram_Reels_Adapter(),

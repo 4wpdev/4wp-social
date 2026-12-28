@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.20.0
+Stable tag: 0.21.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,7 @@ This plugin sends your video, captions, cover, title and description to the plat
 * **Dailymotion API v2** (api.dailymotion.com, oauth2.dailymotion.com and the upload server it returns) — your channel names, the uploaded video, its title, description with the link, tags and language, sent with your private API key. [Terms](https://legal.dailymotion.com/en/terms-of-use/), [Privacy](https://legal.dailymotion.com/en/privacy-policy/).
 * **DEV.to (Forem API)** — the article text, title, tags, cover URL, canonical URL, series name and organization, sent with your API key. [Terms](https://dev.to/terms), [Privacy](https://dev.to/privacy).
 * **Hashnode (GraphQL API, gql-beta.hashnode.com)** — the article text, title, description, tags, cover URL and canonical URL, sent with your Personal Access Token. [Terms](https://hashnode.com/terms), [Privacy](https://hashnode.com/privacy-policy).
+* **GitHub REST API** (api.github.com) — the article text, title, description, tags, series, canonical URL and the cover image are committed to the repository of your GitHub Pages site, sent with your access token. [Terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), [Privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 * **daily.dev Public API** (api.daily.dev) — your profile and squads; the article text, title and cover URL, or a link to the post with a short comment, sent with your API token. [Terms](https://daily.dev/tos/), [Privacy](https://daily.dev/privacy/).
 
 OAuth tokens and app secrets are stored encrypted in your database.
@@ -61,6 +62,12 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.21.0 =
+* GitHub Pages: new connector. The article and its cover go to the repository of a Jekyll site as one commit, GitHub builds the site, and the platform is marked as published when the page opens.
+* The series is the folder: `series` and `nav` of the text file give `/{series}/{part}/`, `part: 0` is the first page of the series. The same `series` field as for DEV.to.
+* "Update the article" changes the same file and keeps its date, without a copy.
+* Its own access token, for one repository. Content may come from any 4WP Drive source.
 
 = 0.20.0 =
 * Dates from the package: `"scheduled_for"` of a platform in `meta.json` fills the date in the editor boxes and in the calendar. A date without time means 09:00 site time. A date set by hand always wins.

@@ -45,7 +45,7 @@ final class Platform_Registry {
 			array( 'tenor.com', 'Tenor', '', 'https://tenor.com/gif-maker', true ),
 			array( 'mastodon.social', 'Mastodon', 'mastodon.social', 'https://mastodon.social/publish', false ),
 			array( 'dailymotion.com', 'Dailymotion', 'dailymotion.com', 'https://www.dailymotion.com/partner/', false ),
-			array( 'github.io', 'GitHub Pages', '', 'https://github.com/', true ),
+			array( 'github.io', 'GitHub Pages', 'github.io', 'https://github.com/', true ),
 		);
 
 		$out = array();

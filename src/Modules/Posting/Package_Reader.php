@@ -312,6 +312,7 @@ final class Package_Reader implements Media_Source_Interface {
 			'main_image'    => self::first_filled( (string) ( $fields['main_image'] ?? '' ), (string) ( $fields['cover_image'] ?? '' ), $cover ? (string) wp_get_attachment_url( $cover ) : '' ),
 			'series'        => self::first_filled( (string) ( $fields['series'] ?? '' ), (string) ( $entry['series'] ?? '' ) ),
 			'draft'         => 'false' === strtolower( (string) ( $fields['published'] ?? '' ) ),
+			'fields'        => $fields,
 		);
 
 		return $data;

@@ -134,7 +134,7 @@ final class Media_Package {
 	}
 
 	/**
-	 * Text article: body, canonical_url, main_image, series, draft.
+	 * Text article: body, canonical_url, main_image, series, draft, fields (front matter of the file).
 	 *
 	 * @return array<string, mixed>
 	 */

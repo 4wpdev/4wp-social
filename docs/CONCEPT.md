@@ -5,7 +5,7 @@
 ## Режими платформ
 | Режим | Хто публікує | Приклад |
 |---|---|---|
-| `api` | 4WP Social, автоматично (черга) | YouTube, TikTok, Bluesky, DEV.to, Hashnode, daily.dev |
+| `api` | 4WP Social, автоматично (черга) | YouTube, TikTok, Bluesky, DEV.to, Hashnode, daily.dev, GitHub Pages |
 | `manual` | Людина або розширення; Social фіксує статус | X, Medium, LinkedIn |
 
 ## Межі
