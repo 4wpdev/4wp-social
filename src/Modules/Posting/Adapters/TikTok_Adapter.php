@@ -76,6 +76,10 @@ final class TikTok_Adapter implements Platform_Adapter_Interface {
 		}
 
 		$choice = $package->tiktok();
+		if ( ! empty( $choice['auto'] ) ) {
+			$allowed                 = array_map( 'strval', (array) ( $creator['privacy_level_options'] ?? array() ) );
+			$choice['privacy_level'] = in_array( $choice['privacy_level'], $allowed, true ) ? $choice['privacy_level'] : self::resolve_privacy( 'private', $allowed );
+		}
 		$error  = self::validate_choice( $choice, $creator );
 		if ( '' !== $error ) {
 			return Publish_Result::failed( $error, false );
@@ -166,6 +170,26 @@ final class TikTok_Adapter implements Platform_Adapter_Interface {
 			'brand_organic' => ! empty( $input['commercial'] ) && ! empty( $input['brand_organic'] ),
 			'brand_content' => ! empty( $input['commercial'] ) && ! empty( $input['brand_content'] ),
 			'consent'       => true,
+		);
+	}
+
+	/**
+	 * Choices for a post that goes out by its date: the site owner sets them once in the settings.
+	 *
+	 * @param string $privacy TikTok privacy level.
+	 * @return array<string, mixed>
+	 */
+	public static function default_choice( string $privacy ): array {
+		return array(
+			'privacy_level' => in_array( $privacy, self::PRIVACY_LEVELS, true ) ? $privacy : 'SELF_ONLY',
+			'title'         => '',
+			'allow_comment' => true,
+			'allow_duet'    => true,
+			'allow_stitch'  => true,
+			'brand_organic' => false,
+			'brand_content' => false,
+			'consent'       => true,
+			'auto'          => true,
 		);
 	}
 

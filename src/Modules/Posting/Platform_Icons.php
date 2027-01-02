@@ -39,12 +39,13 @@ final class Platform_Icons {
 	 * Brand colors of platforms without an SVG.
 	 */
 	private const COLORS = array(
-		'tiktok.com'    => '#000000',
-		'bsky.app'      => '#0085ff',
-		'pinterest.com' => '#e60023',
-		'giphy.com'     => '#6157ff',
-		'klipy.com'     => '#ff2d6f',
-		'tenor.com'     => '#007add',
+		'tiktok.com'           => '#000000',
+		'bsky.app'             => '#0085ff',
+		'pinterest.com'        => '#e60023',
+		'giphy.com'            => '#6157ff',
+		'worldprogramming.org' => '#7c3aed',
+		'klipy.com'            => '#ff2d6f',
+		'tenor.com'            => '#007add',
 	);
 
 	/**

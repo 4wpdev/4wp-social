@@ -159,6 +159,7 @@
 .forwp-social-platform__drag { color: #787c82; cursor: grab; }
 .forwp-social-platform__name { flex: 1 1 220px; min-width: 0; }
 .forwp-social-platform__name code { font-size: 12px; margin-left: 4px; }
+.forwp-social-platform select.forwp-social-platform__usage { font-size: 12px; line-height: 1.8; min-height: 28px; }
 .forwp-social-platform__toggle { align-items: center; display: inline-flex; gap: 2px; }
 .forwp-social-platform-form { background: #f6f7f7; border-radius: 4px; margin-bottom: 8px; max-width: 960px; padding: 12px; }
 .forwp-social-platform .forwp-social-platform-form { border-radius: 0 0 4px 4px; border-top: 1px solid #dcdcde; margin: 0; }

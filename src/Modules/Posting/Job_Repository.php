@@ -330,9 +330,10 @@ final class Job_Repository {
 	/**
 	 * Delete a job row and drop its status from the post index (meta.json and other jobs are re-read).
 	 *
-	 * @param int $id Job id.
+	 * @param int  $id     Job id.
+	 * @param bool $cancel A person removed it: a dated platform must not come back on the next sync.
 	 */
-	public function delete( int $id ): bool {
+	public function delete( int $id, bool $cancel = false ): bool {
 		global $wpdb;
 
 		$job = $this->find( $id );
@@ -344,6 +345,10 @@ final class Job_Repository {
 		$wpdb->delete( Schema::jobs_table(), array( 'id' => $id ) );
 
 		Status_Index::forget( (int) $job->post_id, (string) $job->platform );
+		if ( $cancel && Dated_Queue::is_planned( $job ) ) {
+			// Its date is still in meta.json: without this mark the next sync would queue it again.
+			Status_Index::put( (int) $job->post_id, (string) $job->platform, array( 'status' => Status_Index::CANCELLED ) );
+		}
 		Status_Index::rebuild( (int) $job->post_id );
 
 		return true;

@@ -310,6 +310,7 @@ final class Status_Index {
 		$index = self::merge_package( self::get( $post_id ), $package, Platform_Registry::all( false ), self::context( $post_id, $package ) );
 		update_post_meta( $post_id, self::META, $index );
 		Manual_Flow::schedule_reminders( $post_id, $index );
+		Dated_Queue::sync( $post_id, $index, $package );
 
 		return true;
 	}

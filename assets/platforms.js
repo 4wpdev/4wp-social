@@ -195,6 +195,20 @@
 			document.createTextNode( i18n.on )
 		);
 
+		var $usage = $( '<select class="forwp-social-platform__usage"></select>' )
+			.attr( 'aria-label', i18n.usage.replace( '%s', row.label ) )
+			.append( $( '<option value="always"></option>' ).text( i18n.always ), $( '<option value="sometimes"></option>' ).text( i18n.sometimes ) )
+			.val( row.usage )
+			.on( 'change', function () {
+				request( 'platforms/' + row.key, 'POST', { usage: this.value } ).then( function () {
+					$list.children().filter( function () {
+						return $( this ).attr( 'data-key' ) === row.key;
+					} ).find( '.forwp-social-platform__usage' ).trigger( 'focus' );
+				} ).catch( function () {
+					render();
+				} );
+			} );
+
 		var $edit = $( '<button type="button" class="button-link"></button>' ).text( i18n.edit ).on( 'click', function () {
 			var $open = $li.children( '.forwp-social-platform-form' );
 			if ( $open.length ) {
@@ -224,6 +238,7 @@
 			typeIcons( row ),
 			$source,
 			$state,
+			$usage,
 			$toggle,
 			$edit,
 			$delete

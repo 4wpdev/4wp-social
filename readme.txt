@@ -4,7 +4,7 @@ Tags: youtube, tiktok, cross-posting, social, video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.21.0
+Stable tag: 0.22.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,7 @@ This plugin sends your video, captions, cover, title and description to the plat
 * **Hashnode (GraphQL API, gql-beta.hashnode.com)** — the article text, title, description, tags, cover URL and canonical URL, sent with your Personal Access Token. [Terms](https://hashnode.com/terms), [Privacy](https://hashnode.com/privacy-policy).
 * **GitHub REST API** (api.github.com) — the article text, title, description, tags, series, canonical URL and the cover image are committed to the repository of your GitHub Pages site, sent with your access token. [Terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), [Privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 * **daily.dev Public API** (api.daily.dev) — your profile and squads; the article text, title and cover URL, or a link to the post with a short comment, sent with your API token. [Terms](https://daily.dev/tos/), [Privacy](https://daily.dev/privacy/).
+* **World Programming Society API** (www.worldprogramming.org) — the article text as HTML, title, description, cover URL and the URL of the original, sent with your API token.
 
 OAuth tokens and app secrets are stored encrypted in your database.
 
@@ -62,6 +63,13 @@ TikTok restricts apps that have not passed its audit to private (SELF_ONLY) post
 No. The editor button works on its own. 4WP Drive adds automatic publishing from `meta.json` packages.
 
 == Changelog ==
+
+= 0.22.0 =
+* World Programming Society: new connector with an API token. The Markdown article is sent as HTML with the cover on top and a link to the original; "Update the article" changes the same post.
+* A date is enough: API platforms with `scheduled_for` in meta.json, or with a date set by hand, go out on their own. A date that has passed never starts anything.
+* A platform added to meta.json after the import is queued too; texts and files are taken from the hub when the post goes out.
+* TikTok by date uses the default visibility from Settings.
+* Platforms: "Always" and "Sometimes" groups.
 
 = 0.21.0 =
 * GitHub Pages: new connector. The article and its cover go to the repository of a Jekyll site as one commit, GitHub builds the site, and the platform is marked as published when the page opens.

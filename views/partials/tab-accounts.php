@@ -283,6 +283,7 @@ $forwp_social_icons   = array(
 
 <?php require FORWP_SOCIAL_PATH . 'views/partials/account-github-pages.php'; ?>
 <?php require FORWP_SOCIAL_PATH . 'views/partials/account-dailydev.php'; ?>
+<?php require FORWP_SOCIAL_PATH . 'views/partials/account-worldprogramming.php'; ?>
 
 <?php require FORWP_SOCIAL_PATH . 'views/partials/account-giphy.php'; ?>
 </div>

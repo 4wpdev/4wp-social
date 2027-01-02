@@ -321,6 +321,10 @@ final class Admin_Menu {
 					'connect'       => __( 'Connect account', '4wp-social' ),
 					'off'           => __( 'off', '4wp-social' ),
 					'on'            => __( 'On', '4wp-social' ),
+					'always'        => __( 'Always', '4wp-social' ),
+					'sometimes'     => __( 'Sometimes', '4wp-social' ),
+					/* translators: %s: platform name. */
+					'usage'         => __( 'How often %s is used', '4wp-social' ),
 					'edit'          => __( 'Edit', '4wp-social' ),
 					'delete'        => __( 'Delete', '4wp-social' ),
 					'save'          => __( 'Save', '4wp-social' ),
@@ -682,7 +686,7 @@ final class Admin_Menu {
 		$job     = $repo->find( $id );
 		$post_id = $job ? (int) $job->post_id : 0;
 		if ( $job && Job_Repository::is_actionable( $job ) ) {
-			$repo->delete( $id );
+			$repo->delete( $id, true );
 		}
 
 		wp_safe_redirect( self::tab_url( 'queue', array( 'forwp_social_notice' => 'job_deleted' ) + self::queue_filter_arg() ) . '#forwp-social-post-' . $post_id );

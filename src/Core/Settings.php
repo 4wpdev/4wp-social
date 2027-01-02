@@ -46,6 +46,8 @@ final class Settings {
 			// Off by default: needs the Telegram channel of 4WP Booking.
 			'manual_notify'    => false,
 			'default_privacy'  => 'public',
+			// TikTok posts that go out by date. Until TikTok audits the app only SELF_ONLY is accepted.
+			'tiktok_privacy'   => 'SELF_ONLY',
 			'caption_language' => 'en',
 			// Analytics: fetch every connected source once a day (WP-Cron). "Fetch now" stays manual.
 			'analytics_daily'  => true,
@@ -122,6 +124,11 @@ final class Settings {
 			$approval = 'auto';
 		}
 
+		$tiktok = strtoupper( sanitize_key( (string) ( $input['tiktok_privacy'] ?? $current['tiktok_privacy'] ) ) );
+		if ( ! in_array( $tiktok, array( 'PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_OF_CREATOR', 'SELF_ONLY' ), true ) ) {
+			$tiktok = 'SELF_ONLY';
+		}
+
 		$language = sanitize_key( (string) ( $input['caption_language'] ?? $current['caption_language'] ) );
 
 		$video_in = isset( $input['video'] ) && is_array( $input['video'] ) ? $input['video'] : array();
@@ -145,6 +152,7 @@ final class Settings {
 				'manual_repeat_hours'  => max( 0, min( 168, (int) ( $input['manual_repeat_hours'] ?? ( $current['manual_repeat_hours'] ?? 8 ) ) ) ),
 				'manual_notify'    => ! empty( $input['manual_notify'] ),
 				'default_privacy'  => $privacy,
+				'tiktok_privacy'   => $tiktok,
 				'caption_language' => '' !== $language ? $language : 'en',
 				'analytics_daily'  => ! empty( $input['analytics_daily'] ),
 			),

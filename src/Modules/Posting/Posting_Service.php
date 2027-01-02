@@ -9,6 +9,7 @@ namespace ForWP\Social\Modules\Posting;
 
 use ForWP\Social\Contracts\Media_Source_Interface;
 use ForWP\Social\Core\Publish_Result;
+use ForWP\Social\Core\Settings;
 use ForWP\Social\Modules\Posting\Adapters\TikTok_Adapter;
 use ForWP\Social\Auth\DevTo_Account;
 use WP_Error;
@@ -235,6 +236,9 @@ final class Posting_Service {
 		}
 
 		$source  = Job_Repository::SOURCE_POST === (string) ( $job->source ?? '' ) ? $this->post_reader : $this->reader;
+		if ( ! $polling && $source === $this->reader ) {
+			$this->refresh_snapshot( $post_id );
+		}
 		$package = $source->build( $post_id, $platform, ! $polling, Job_Repository::options( $job ) );
 		if ( is_wp_error( $package ) ) {
 			// The package itself is not enough: a retry cannot help.
@@ -243,6 +247,10 @@ final class Posting_Service {
 			return;
 		}
 		$tiktok = Job_Repository::options( $job )['tiktok'] ?? array();
+		if ( ! $tiktok && TikTok_Adapter::SLUG === $platform && Job_Repository::is_dated( $job ) ) {
+			// Nobody was at the post box: the job goes with the defaults of the settings.
+			$tiktok = TikTok_Adapter::default_choice( (string) Settings::get( 'tiktok_privacy', 'SELF_ONLY' ) );
+		}
 		if ( is_array( $tiktok ) && $tiktok ) {
 			$package = $package->with( array( 'tiktok' => $tiktok ) );
 		}
@@ -283,6 +291,23 @@ final class Posting_Service {
 		}
 
 		$this->fail( $job, $result );
+	}
+
+	/**
+	 * A dated job may be older than the last edit of the package: take the current texts and files.
+	 * When the hub does not answer, the saved snapshot is used as before.
+	 *
+	 * @param int $post_id Post id.
+	 * @return void
+	 */
+	private function refresh_snapshot( int $post_id ): void {
+		$package  = $this->reader->package( $post_id, true );
+		$importer = new Package_Importer();
+		// Without the file list an import could replace good texts with empty ones.
+		$files = is_array( $package ) ? apply_filters( 'forwp_drive_package_files', null, $post_id ) : null;
+		if ( is_array( $package ) && is_array( $files ) && ! $importer->is_current( $post_id, $package ) ) {
+			$importer->import( $post_id );
+		}
 	}
 
 	/**

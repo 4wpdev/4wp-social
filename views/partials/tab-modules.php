@@ -57,7 +57,7 @@ $forwp_social_actions = Admin_Menu::actions();
 			<input type="checkbox" name="forwp_social_settings[auto_publish]" value="1" <?php checked( ! empty( $settings['auto_publish'] ) ); ?> />
 			<span>
 				<strong><?php esc_html_e( 'Publish 4WP Drive packages automatically', '4wp-social' ); ?></strong><br />
-				<span class="forwp-social-muted"><?php esc_html_e( 'When a post imported from a meta.json package is published, queue every platform with "mode": "api".', '4wp-social' ); ?></span>
+				<span class="forwp-social-muted"><?php esc_html_e( 'When a post imported from a meta.json package is published, queue every platform with "mode": "api". Platforms with a date ("scheduled_for") go out on it even when this is off.', '4wp-social' ); ?></span>
 			</span>
 		</label>
 
@@ -95,6 +95,24 @@ $forwp_social_actions = Admin_Menu::actions();
 				<span class="forwp-social-muted"><?php esc_html_e( 'Uses the Telegram channel of 4WP Booking. One message per date: the material and the platforms waiting for you. Sent only from the production site.', '4wp-social' ); ?></span>
 			</span>
 		</label>
+
+		<div class="forwp-social-field">
+			<label class="forwp-social-field__label" for="forwp-social-tiktok-privacy"><?php esc_html_e( 'TikTok posts that go out by date: who can watch', '4wp-social' ); ?></label>
+			<select id="forwp-social-tiktok-privacy" name="forwp_social_settings[tiktok_privacy]">
+				<?php
+				$forwp_social_tiktok = array(
+					'SELF_ONLY'             => __( 'Only me', '4wp-social' ),
+					'MUTUAL_FOLLOW_FRIENDS' => __( 'Friends', '4wp-social' ),
+					'FOLLOWER_OF_CREATOR'   => __( 'Followers', '4wp-social' ),
+					'PUBLIC_TO_EVERYONE'    => __( 'Everyone', '4wp-social' ),
+				);
+				foreach ( $forwp_social_tiktok as $forwp_social_value => $forwp_social_label ) :
+					?>
+					<option value="<?php echo esc_attr( $forwp_social_value ); ?>" <?php selected( $settings['tiktok_privacy'] ?? 'SELF_ONLY', $forwp_social_value ); ?>><?php echo esc_html( $forwp_social_label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<p class="forwp-social-field__help"><?php esc_html_e( 'Comments, Duet and Stitch are on, no paid promotion. By choosing it you accept the TikTok Music Usage Confirmation for these posts. Until TikTok audits the app it accepts only "Only me".', '4wp-social' ); ?></p>
+		</div>
 
 		<div class="forwp-social-field">
 			<label class="forwp-social-field__label" for="forwp-social-privacy-default"><?php esc_html_e( 'Default privacy', '4wp-social' ); ?></label>

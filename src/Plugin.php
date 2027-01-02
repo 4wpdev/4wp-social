@@ -17,6 +17,7 @@ use ForWP\Social\Auth\GitHub_Pages_Account;
 use ForWP\Social\Auth\Hashnode_Account;
 use ForWP\Social\Auth\Mastodon_Account;
 use ForWP\Social\Auth\OAuth_Controller;
+use ForWP\Social\Auth\WorldProgramming_Account;
 use ForWP\Social\Core\Module_Registry;
 use ForWP\Social\Database\Schema;
 use ForWP\Social\Modules\Posting\Queue;
@@ -72,6 +73,7 @@ final class Plugin {
 		Hashnode_Account::boot();
 		GitHub_Pages_Account::boot();
 		DailyDev_Account::boot();
+		WorldProgramming_Account::boot();
 		Giphy_Account::boot();
 		Mastodon_Account::boot();
 		Dailymotion_Account::boot();

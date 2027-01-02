@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Rest_Platforms {
 
-	private const FIELDS = array( 'label', 'connector', 'url', 'format', 'icon', 'types', 'enabled' );
+	private const FIELDS = array( 'label', 'connector', 'url', 'format', 'icon', 'types', 'enabled', 'usage' );
 
 	/**
 	 * Hook the routes.

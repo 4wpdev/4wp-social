@@ -19,6 +19,17 @@ final class Platform_Registry {
 	public const OPTION = 'forwp_social_platforms';
 
 	/**
+	 * How often a platform is used. Only a hint for screens (4WP Planner folds "sometimes"): publishing does not read it.
+	 */
+	public const ALWAYS    = 'always';
+	public const SOMETIMES = 'sometimes';
+
+	/**
+	 * Platforms used from time to time until the user says otherwise.
+	 */
+	private const SOMETIMES_KEYS = array( 'giphy.com', 'klipy.com', 'tenor.com', 'reddit.com' );
+
+	/**
 	 * Starting list.
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -46,6 +57,7 @@ final class Platform_Registry {
 			array( 'mastodon.social', 'Mastodon', 'mastodon.social', 'https://mastodon.social/publish', false ),
 			array( 'dailymotion.com', 'Dailymotion', 'dailymotion.com', 'https://www.dailymotion.com/partner/', false ),
 			array( 'github.io', 'GitHub Pages', 'github.io', 'https://github.com/', true ),
+			array( 'worldprogramming.org', 'World Programming', 'worldprogramming.org', 'https://www.worldprogramming.org/submit', true ),
 		);
 
 		$out = array();
@@ -60,6 +72,7 @@ final class Platform_Registry {
 				'icon'      => '',
 				'types'     => array(),
 				'enabled'   => $row[4],
+				'usage'     => self::clean_usage( '', $row[0] ),
 				'order'     => $order,
 			);
 		}
@@ -70,7 +83,7 @@ final class Platform_Registry {
 	/**
 	 * Platforms added after a site saved its list (shown once, disabled; the user can delete them).
 	 */
-	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com', 'tenor.com', 'mastodon.social', 'dailymotion.com', 'github.io' );
+	private const ADDED = array( 'pinterest.com', 'threads.net', 'tumblr.com', 'giphy.com', 'klipy.com', 'tenor.com', 'mastodon.social', 'dailymotion.com', 'github.io', 'worldprogramming.org' );
 
 	/**
 	 * Add new default platforms to a saved list, once per key.
@@ -106,6 +119,11 @@ final class Platform_Registry {
 	public static function all( bool $enabled_only = true ): array {
 		$stored = get_option( self::OPTION, null );
 		$rows   = is_array( $stored ) ? self::with_added( $stored ) : self::defaults();
+
+		// Lists saved before the field existed.
+		foreach ( $rows as $key => $row ) {
+			$rows[ $key ]['usage'] = self::clean_usage( $row['usage'] ?? '', (string) $key );
+		}
 
 		uasort(
 			$rows,
@@ -317,6 +335,7 @@ final class Platform_Registry {
 				'icon'      => esc_url_raw( (string) ( $row['icon'] ?? '' ) ),
 				'types'     => self::clean_types( $row['types'] ?? array() ),
 				'enabled'   => ! empty( $row['enabled'] ),
+				'usage'     => self::clean_usage( $row['usage'] ?? '', $key ),
 				'order'     => isset( $row['order'] ) ? (int) $row['order'] : (int) $index,
 			);
 		}
@@ -334,6 +353,20 @@ final class Platform_Registry {
 		update_option( self::OPTION, self::sanitize_rows( $input ), false );
 		// A list saved by the user is the whole list: new defaults are not added to it.
 		update_option( self::OPTION . '_added', self::ADDED, false );
+	}
+
+	/**
+	 * Known usage, or the default of the platform.
+	 *
+	 * @param mixed  $usage Raw value.
+	 * @param string $key   Platform key.
+	 */
+	private static function clean_usage( $usage, string $key ): string {
+		if ( in_array( $usage, array( self::ALWAYS, self::SOMETIMES ), true ) ) {
+			return $usage;
+		}
+
+		return in_array( $key, self::SOMETIMES_KEYS, true ) ? self::SOMETIMES : self::ALWAYS;
 	}
 
 	/**

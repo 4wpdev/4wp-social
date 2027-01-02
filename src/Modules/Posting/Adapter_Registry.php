@@ -26,6 +26,7 @@ use ForWP\Social\Modules\Posting\Adapters\Pinterest_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Threads_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\TikTok_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\Tumblr_Adapter;
+use ForWP\Social\Modules\Posting\Adapters\WorldProgramming_Adapter;
 use ForWP\Social\Modules\Posting\Adapters\YouTube_Adapter;
 
 defined( 'ABSPATH' ) || exit;
@@ -68,21 +69,22 @@ final class Adapter_Registry {
 		}
 
 		$map = array(
-			YouTube_Adapter::SLUG         => new YouTube_Adapter(),
-			TikTok_Adapter::SLUG          => new TikTok_Adapter(),
-			Bluesky_Adapter::SLUG         => new Bluesky_Adapter(),
-			DevTo_Adapter::SLUG           => new DevTo_Adapter(),
-			Hashnode_Adapter::SLUG        => new Hashnode_Adapter(),
-			GitHub_Pages_Adapter::SLUG    => new GitHub_Pages_Adapter(),
-			DailyDev_Adapter::SLUG        => new DailyDev_Adapter(),
-			Facebook_Reels_Adapter::SLUG  => new Facebook_Reels_Adapter(),
-			Instagram_Reels_Adapter::SLUG => new Instagram_Reels_Adapter(),
-			Pinterest_Adapter::SLUG       => new Pinterest_Adapter(),
-			Threads_Adapter::SLUG         => new Threads_Adapter(),
-			Tumblr_Adapter::SLUG          => new Tumblr_Adapter(),
-			Giphy_Adapter::SLUG           => new Giphy_Adapter(),
-			Mastodon_Adapter::SLUG        => new Mastodon_Adapter(),
-			Dailymotion_Adapter::SLUG     => new Dailymotion_Adapter(),
+			YouTube_Adapter::SLUG          => new YouTube_Adapter(),
+			TikTok_Adapter::SLUG           => new TikTok_Adapter(),
+			Bluesky_Adapter::SLUG          => new Bluesky_Adapter(),
+			DevTo_Adapter::SLUG            => new DevTo_Adapter(),
+			Hashnode_Adapter::SLUG         => new Hashnode_Adapter(),
+			GitHub_Pages_Adapter::SLUG     => new GitHub_Pages_Adapter(),
+			DailyDev_Adapter::SLUG         => new DailyDev_Adapter(),
+			Facebook_Reels_Adapter::SLUG   => new Facebook_Reels_Adapter(),
+			Instagram_Reels_Adapter::SLUG  => new Instagram_Reels_Adapter(),
+			Pinterest_Adapter::SLUG        => new Pinterest_Adapter(),
+			Threads_Adapter::SLUG          => new Threads_Adapter(),
+			Tumblr_Adapter::SLUG           => new Tumblr_Adapter(),
+			Giphy_Adapter::SLUG            => new Giphy_Adapter(),
+			Mastodon_Adapter::SLUG         => new Mastodon_Adapter(),
+			Dailymotion_Adapter::SLUG      => new Dailymotion_Adapter(),
+			WorldProgramming_Adapter::SLUG => new WorldProgramming_Adapter(),
 		);
 
 		/**
